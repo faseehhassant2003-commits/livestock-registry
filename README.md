@@ -149,7 +149,8 @@ Database records are cleared when the application stops because the database is 
 The global exception handler maps known conditions to HTTP responses, including:
 - `400 Bad Request` for request validation failures
 - `404 Not Found` when a requested resource does not exist
-- `409 Conflict` for duplicate resources and business-rule conflicts
+- `409 Conflict` for duplicate resources
+- `422 Unprocessable Entity` for business-rule violations that prevent the requested operation
 
 ## Assessment status
 

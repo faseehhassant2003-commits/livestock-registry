@@ -1,150 +1,155 @@
 # Livestock Registry
 
-A Spring Boot REST API project for managing farmers, livestock animals, and vaccination records.
-
-## Project purpose
-
-This application is being developed as a livestock registry assessment project. It is designed to organize farmer records and, in later modules, link animals and vaccination information to those farmers.
+A Spring Boot REST API for managing farmers, livestock animals, and animal vaccination records. This repository is the Livestock Registry assessment project.
 
 ## Technology stack
 
 - Java 21
 - Spring Boot 3.5.16
 - Maven
-- Spring Web
-- Spring Data JPA
+- Spring Web and Spring Data JPA
 - H2 in-memory database
 - Jakarta Bean Validation
-- JUnit 5 and Mockito (testing)
+- JUnit 5, Mockito, and MockMvc
 
 ## Architecture
 
-The application follows a layered architecture:
+The application uses a layered architecture:
 
 ```text
-Client / Postman
-      |
-      v
-REST Controller
-      |
-      v
-Service
-      |
-      v
-Repository
-      |
-      v
-H2 Database
+HTTP client (Postman)
+       |
+       v
+Controller  - handles HTTP requests and responses
+       |
+       v
+Service     - applies business rules
+       |
+       v
+Repository  - accesses data using Spring Data JPA
+       |
+       v
+H2 database
 ```
 
-- **Controller:** receives HTTP requests, reads request data, and returns HTTP responses.
-- **Service:** contains application and business logic.
-- **Repository:** uses Spring Data JPA to access persisted data.
-- **Entity:** represents data stored in the database.
-- **Global exception handler:** converts known application exceptions and validation failures into HTTP responses.
-
-## Current project structure
-
-```text
-src/
-└── main/
-    ├── java/com/somlits/livestockregistry/
-    │   ├── LivestockRegistryApplication.java
-    │   ├── exception/
-    │   │   ├── DuplicateResourceException.java
-    │   │   ├── GlobalExceptionHandler.java
-    │   │   └── ResourceNotFoundException.java
-    │   └── farmer/
-    │       ├── controller/
-    │       │   └── FarmerController.java
-    │       ├── entity/
-    │       │   └── Farmer.java
-    │       ├── repository/
-    │       │   └── FarmerRepository.java
-    │       └── service/
-    │           └── FarmerService.java
-    └── resources/
-        └── application.properties
-```
+Entities represent persisted data. DTOs define request and response payloads. The global exception handler converts application errors and validation failures into HTTP responses.
 
 ## Implemented functionality
 
-### Farmer module
+### Farmer API
 
-- Create a farmer.
-- Retrieve all farmers.
-- Retrieve a farmer by ID.
-- Retrieve farmers by status.
-- Update farmer details.
-- Activate and deactivate a farmer.
-- Delete a farmer.
-- Validate required fields and the 10-digit mobile number.
-- Reject duplicate mobile numbers with HTTP 409 Conflict.
-- Return HTTP 404 Not Found when a farmer does not exist.
-
-### Farmer API endpoints
+Base path: `/api/v1/farmers`
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/farmers` | Create farmer |
-| GET | `/api/farmers` | Get all farmers |
-| GET | `/api/farmers/{id}` | Get farmer by ID |
-| GET | `/api/farmers/status/{status}` | Filter by status |
-| PUT | `/api/farmers/{id}` | Update farmer |
-| PATCH | `/api/farmers/{id}/deactivate` | Deactivate farmer |
-| PATCH | `/api/farmers/{id}/activate` | Activate farmer |
-| DELETE | `/api/farmers/{id}` | Delete farmer |
+| POST | `/api/v1/farmers` | Register a farmer |
+| GET | `/api/v1/farmers` | List farmers with pagination and optional status filter |
+| GET | `/api/v1/farmers/{id}` | Get a farmer by ID |
+| PUT | `/api/v1/farmers/{id}` | Update farmer details |
+| PATCH | `/api/v1/farmers/{id}/status` | Update farmer status |
+| DELETE | `/api/v1/farmers/{id}` | Delete a farmer |
+
+Farmer validation includes required fields and mobile number validation. Duplicate mobile numbers are rejected. A farmer who owns living animals cannot be deactivated.
+
+### Animal API
+
+Base path: `/api/v1/animals`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/animals` | Register an animal |
+| GET | `/api/v1/animals` | List animals with pagination and optional species, status, and farmer filters |
+| GET | `/api/v1/animals/{id}` | Get an animal by ID |
+| PATCH | `/api/v1/animals/{id}/status` | Update animal status |
+| POST | `/api/v1/animals/{id}/transfer` | Transfer an animal to another farmer |
+
+Animal registration validates request fields, including a 12-digit tag number. Business rules prevent invalid transfers, including transfers of deceased animals, transfers to inactive farmers, and transfers to the current owner. A deceased animal cannot be changed back to alive.
+
+### Vaccination API
+
+Base path: `/api/v1/animals/{animalId}/vaccinations`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/animals/{animalId}/vaccinations` | Register a vaccination |
+| GET | `/api/v1/animals/{animalId}/vaccinations` | Get vaccination history for an animal |
+
+Vaccination registration validates the request and rejects vaccination records for deceased animals.
 
 ## Running the application
 
 ### Prerequisites
 
 - JDK 21
-- Maven (or the Maven wrapper, if added)
-- IntelliJ IDEA or another Java IDE
+- Maven 3.x
+- IntelliJ IDEA or another Java IDE (optional)
 
-### Run
+### Start
 
-Open the project in IntelliJ IDEA and run `LivestockRegistryApplication.java`.
+From the project root, run:
 
-The application uses port 8080 by default.
+```bash
+mvn spring-boot:run
+```
 
-### Database
+Alternatively, run `LivestockRegistryApplication.java` from the IDE.
 
-The current development database is H2 in-memory:
+The application starts on port 8080 by default.
+
+## Running tests
+
+Run all tests:
+
+```bash
+mvn test
+```
+
+Run the clean verification build:
+
+```bash
+mvn clean verify
+```
+
+The current test suite contains 9 tests:
+- Animal controller tests: 2 (successful registration and invalid tag validation)
+- Animal service tests: 5 (business-rule checks)
+- Vaccination service tests: 1 (deceased animal validation)
+- Application context test: 1
+
+The clean verification build was run successfully with 9 tests, 0 failures, and 0 errors.
+
+If the `mvn` command is not available in PowerShell, use the Maven installation configured in IntelliJ IDEA or add Maven's `bin` directory to the Windows PATH.
+
+## Database configuration
+
+The project uses an H2 in-memory database for development and assessment.
 
 - JDBC URL: `jdbc:h2:mem:livestockdb`
 - Username: `sa`
 - Password: blank
-- H2 console: `/h2-console`
+- H2 console: `http://localhost:8080/h2-console`
 
-Because this is an in-memory database, its records are cleared when the application restarts.
+Database records are cleared when the application restarts because the database is in memory.
 
-## Error handling
+## HTTP error handling
 
-The global exception handler currently handles:
+The global exception handler maps known conditions to HTTP responses, including:
+- `400 Bad Request` for request validation failures
+- `404 Not Found` when a requested resource does not exist
+- `409 Conflict` for duplicate resources and business-rule conflicts
 
-- Resource not found: HTTP 404
-- Duplicate resource: HTTP 409
-- Request validation failure: HTTP 400
+## Assessment status and remaining work
 
-## Planned work
+Implemented: Farmer, Animal, and Vaccination APIs; pagination and filtering currently provided by the listing endpoints; service business rules; and the current automated test suite.
 
-The following assessment areas are not yet implemented:
-
-- Farmer pagination and any remaining required filters.
-- Animal registration, retrieval, and business validations.
-- Vaccination records and vaccination history.
-- Tier 2 operations such as animal death, transfer, due-vaccination lookup, and farmer summary.
-- Additional automated unit and controller tests.
-- API documentation and final assessment review.
-
-This section will be updated as each feature is implemented and tested.
+Still to verify or complete before final submission:
+- Add and verify the Maven Wrapper (`mvnw` / `mvnw.cmd`) if required by the submission environment.
+- Configure and verify Swagger/OpenAPI documentation.
+- Perform final manual checks of the H2 console and API endpoints.
+- Review the assessment requirements for any additional Tier 2 operations not implemented in this version.
 
 ## Version control
 
-The source code is maintained in Git and hosted on GitHub:
+GitHub repository: https://github.com/faseehhassant2003-commits/livestock-registry
 
-https://github.com/faseehhassant2003-commits/livestock-registry
-
-Meaningful feature changes should be committed separately so the project history shows its development progress.
+Feature work is organized into meaningful Git commits.

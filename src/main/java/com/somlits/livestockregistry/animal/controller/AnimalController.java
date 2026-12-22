@@ -3,6 +3,7 @@ package com.somlits.livestockregistry.animal.controller;
 import com.somlits.livestockregistry.animal.dto.AnimalRequest;
 import com.somlits.livestockregistry.animal.dto.AnimalResponse;
 import com.somlits.livestockregistry.animal.dto.AnimalStatusRequest;
+import com.somlits.livestockregistry.animal.dto.AnimalTransferRequest;
 import com.somlits.livestockregistry.animal.entity.Animal;
 import com.somlits.livestockregistry.animal.entity.AnimalStatus;
 import com.somlits.livestockregistry.animal.entity.Species;
@@ -58,5 +59,14 @@ public class AnimalController {
 
         Animal updatedAnimal = animalService.updateAnimalStatus(id, request.getStatus());
         return ResponseEntity.ok(new AnimalResponse(updatedAnimal));
+    }
+
+    @PostMapping("/{id}/transfer")
+    public ResponseEntity<AnimalResponse> transferAnimal(
+            @PathVariable Long id,
+            @Valid @RequestBody AnimalTransferRequest request) {
+
+        Animal transferredAnimal = animalService.transferAnimal(id, request.getTargetFarmerId());
+        return ResponseEntity.ok(new AnimalResponse(transferredAnimal));
     }
 }

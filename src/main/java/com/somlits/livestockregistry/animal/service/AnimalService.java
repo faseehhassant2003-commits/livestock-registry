@@ -66,6 +66,35 @@ public class AnimalService {
         return animalRepository.save(animal);
     }
 
+    @Transactional
+    public Animal transferAnimal(Long animalId, Long targetFarmerId) {
+        Animal animal = animalRepository.findById(animalId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Animal not found with id: " + animalId));
+
+        if (animal.getStatus() == AnimalStatus.DECEASED) {
+            throw new BusinessRuleViolationException(
+                    "A DECEASED animal cannot be transferred");
+        }
+
+        Farmer targetFarmer = farmerRepository.findById(targetFarmerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Farmer not found with id: " + targetFarmerId));
+
+        if (!"ACTIVE".equals(targetFarmer.getStatus())) {
+            throw new BusinessRuleViolationException(
+                    "Animal can only be transferred to an ACTIVE farmer");
+        }
+
+        if (animal.getFarmer().getId().equals(targetFarmerId)) {
+            throw new BusinessRuleViolationException(
+                    "Animal is already registered to this farmer");
+        }
+
+        animal.setFarmer(targetFarmer);
+        return animalRepository.save(animal);
+    }
+
     @Transactional(readOnly = true)
     public Animal getAnimalById(Long id) {
         return animalRepository.findById(id)

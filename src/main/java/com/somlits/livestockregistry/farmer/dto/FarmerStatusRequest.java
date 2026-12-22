@@ -1,22 +1,18 @@
 package com.somlits.livestockregistry.farmer.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
+import jakarta.validation.constraints.NotNull;
 
 public class FarmerStatusRequest {
 
-    @NotBlank(message = "Status is required")
-    @Pattern(
-            regexp = "^(ACTIVE|INACTIVE)$",
-            message = "Status must be ACTIVE or INACTIVE"
-    )
-    private String status;
+    @NotNull(message = "Status is required")
+    private FarmerStatus status;
 
-    public String getStatus() {
+    public FarmerStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(FarmerStatus status) {
         this.status = status;
     }
 }

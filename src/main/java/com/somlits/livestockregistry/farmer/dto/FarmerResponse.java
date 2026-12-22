@@ -1,6 +1,7 @@
 package com.somlits.livestockregistry.farmer.dto;
 
 import com.somlits.livestockregistry.farmer.entity.Farmer;
+import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 
 import java.time.LocalDateTime;
 
@@ -10,7 +11,7 @@ public class FarmerResponse {
     private String name;
     private String mobileNumber;
     private String village;
-    private String status;
+    private FarmerStatus status;
     private LocalDateTime createdAt;
 
     public FarmerResponse(Farmer farmer) {
@@ -38,7 +39,7 @@ public class FarmerResponse {
         return village;
     }
 
-    public String getStatus() {
+    public FarmerStatus getStatus() {
         return status;
     }
 

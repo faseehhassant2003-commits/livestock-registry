@@ -4,6 +4,7 @@ import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
 import com.somlits.livestockregistry.farmer.dto.FarmerResponse;
 import com.somlits.livestockregistry.farmer.dto.FarmerStatusRequest;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
+import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.service.FarmerService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -33,7 +34,7 @@ public class FarmerController {
     public ResponseEntity<Page<FarmerResponse>> getAllFarmers(
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "Page must be 0 or greater") int page,
             @RequestParam(defaultValue = "5") @Min(value = 1, message = "Size must be at least 1") int size,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) FarmerStatus status) {
         Page<FarmerResponse> response = farmerService
                 .getFarmers(PageRequest.of(page, size), status)
                 .map(FarmerResponse::new);

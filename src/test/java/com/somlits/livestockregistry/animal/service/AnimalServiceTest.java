@@ -8,6 +8,7 @@ import com.somlits.livestockregistry.animal.entity.Species;
 import com.somlits.livestockregistry.animal.repository.AnimalRepository;
 import com.somlits.livestockregistry.exception.BusinessRuleViolationException;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
+import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +63,7 @@ class AnimalServiceTest {
 
         Farmer inactiveFarmer = new Farmer();
         inactiveFarmer.setId(targetFarmerId);
-        inactiveFarmer.setStatus("INACTIVE");
+        inactiveFarmer.setStatus(FarmerStatus.INACTIVE);
 
         when(animalRepository.findById(animalId))
                 .thenReturn(Optional.of(animal));
@@ -84,7 +85,7 @@ class AnimalServiceTest {
 
         Farmer currentFarmer = new Farmer();
         currentFarmer.setId(currentFarmerId);
-        currentFarmer.setStatus("ACTIVE");
+        currentFarmer.setStatus(FarmerStatus.ACTIVE);
 
         Animal animal = new Animal();
         animal.setStatus(AnimalStatus.ALIVE);
@@ -126,7 +127,7 @@ class AnimalServiceTest {
         Long farmerId = 1L;
         Farmer inactiveFarmer = new Farmer();
         inactiveFarmer.setId(farmerId);
-        inactiveFarmer.setStatus("INACTIVE");
+        inactiveFarmer.setStatus(FarmerStatus.INACTIVE);
 
         AnimalRequest request = new AnimalRequest();
         request.setTagNumber("123456789012");

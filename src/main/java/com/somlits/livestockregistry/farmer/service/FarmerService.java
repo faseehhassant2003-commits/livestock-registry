@@ -7,6 +7,7 @@ import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
+import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,9 +59,9 @@ public class FarmerService {
         return farmerRepository.findAll(pageable);
     }
 
-    public Page<Farmer> getFarmers(Pageable pageable, String status) {
+    public Page<Farmer> getFarmers(Pageable pageable, FarmerStatus status) {
         log.info("Retrieving farmers with status filter: {}", status);
-        if (status == null || status.isBlank()) {
+        if (status == null) {
             return farmerRepository.findAll(pageable);
         }
         return farmerRepository.findByStatus(status, pageable);
@@ -72,7 +73,7 @@ public class FarmerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
     }
 
-    public List<Farmer> getFarmersByStatus(String status) {
+    public List<Farmer> getFarmersByStatus(FarmerStatus status) {
         log.info("Retrieving farmers with status: {}", status);
         return farmerRepository.findByStatus(status);
     }
@@ -97,11 +98,11 @@ public class FarmerService {
         return updatedFarmer;
     }
 
-    public Farmer updateFarmerStatus(Long id, String status) {
+    public Farmer updateFarmerStatus(Long id, FarmerStatus status) {
         log.info("Updating status for farmer id {} to {}", id, status);
 
         Farmer farmer = getFarmerById(id);
-        if ("INACTIVE".equalsIgnoreCase(status)
+        if (FarmerStatus.INACTIVE == status
                 && animalRepository.existsByFarmer_IdAndStatus(farmer.getId(), AnimalStatus.ALIVE)) {
             log.warn("Farmer deactivation rejected for id {}: farmer owns alive animals", id);
             throw new BusinessRuleViolationException(

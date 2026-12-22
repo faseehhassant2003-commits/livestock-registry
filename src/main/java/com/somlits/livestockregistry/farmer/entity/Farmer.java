@@ -3,6 +3,8 @@ package com.somlits.livestockregistry.farmer.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
@@ -32,8 +34,9 @@ public class Farmer {
     @Column(nullable = false)
     private String village;
 
-    @Column(nullable = false)
-    private String status = "ACTIVE";
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private FarmerStatus status = FarmerStatus.ACTIVE;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -46,8 +49,8 @@ public class Farmer {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-        if (status == null || status.isBlank()) {
-            status = "ACTIVE";
+        if (status == null) {
+            status = FarmerStatus.ACTIVE;
         }
     }
 
@@ -83,11 +86,11 @@ public class Farmer {
         this.village = village;
     }
 
-    public String getStatus() {
+    public FarmerStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(FarmerStatus status) {
         this.status = status;
     }
 

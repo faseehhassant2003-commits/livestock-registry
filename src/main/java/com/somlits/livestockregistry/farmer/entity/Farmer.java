@@ -29,9 +29,8 @@ public class Farmer {
     @Column(nullable = false, unique = true, length = 10)
     private String mobileNumber;
 
-    @NotBlank(message = "Address is required")
     @Column(nullable = false)
-    private String address;
+    private String village;
 
     @Column(nullable = false)
     private String status = "ACTIVE";
@@ -76,12 +75,12 @@ public class Farmer {
         this.mobileNumber = mobileNumber;
     }
 
-    public String getAddress() {
-        return address;
+    public String getVillage() {
+        return village;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
+    public void setVillage(String village) {
+        this.village = village;
     }
 
     public String getStatus() {

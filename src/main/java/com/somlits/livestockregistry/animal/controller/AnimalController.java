@@ -3,16 +3,15 @@ package com.somlits.livestockregistry.animal.controller;
 import com.somlits.livestockregistry.animal.dto.AnimalRequest;
 import com.somlits.livestockregistry.animal.dto.AnimalResponse;
 import com.somlits.livestockregistry.animal.entity.Animal;
+import com.somlits.livestockregistry.animal.entity.AnimalStatus;
+import com.somlits.livestockregistry.animal.entity.Species;
 import com.somlits.livestockregistry.animal.service.AnimalService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/animals")
@@ -28,6 +27,21 @@ public class AnimalController {
     public ResponseEntity<AnimalResponse> createAnimal(@Valid @RequestBody AnimalRequest request) {
         Animal createdAnimal = animalService.createAnimal(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(new AnimalResponse(createdAnimal));
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<AnimalResponse>> getAllAnimals(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) Species species,
+            @RequestParam(required = false) AnimalStatus status,
+            @RequestParam(required = false) Long farmerId) {
+
+        Page<AnimalResponse> response = animalService
+                .getAnimals(PageRequest.of(page, size), species, status, farmerId)
+                .map(AnimalResponse::new);
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")

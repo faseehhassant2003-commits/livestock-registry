@@ -2,12 +2,16 @@ package com.somlits.livestockregistry.animal.service;
 
 import com.somlits.livestockregistry.animal.dto.AnimalRequest;
 import com.somlits.livestockregistry.animal.entity.Animal;
+import com.somlits.livestockregistry.animal.entity.AnimalStatus;
+import com.somlits.livestockregistry.animal.entity.Species;
 import com.somlits.livestockregistry.animal.repository.AnimalRepository;
 import com.somlits.livestockregistry.exception.BusinessRuleViolationException;
 import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,5 +56,14 @@ public class AnimalService {
     public Animal getAnimalById(Long id) {
         return animalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Animal not found with id: " + id));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Animal> getAnimals(
+            Pageable pageable,
+            Species species,
+            AnimalStatus status,
+            Long farmerId) {
+        return animalRepository.findByFilters(species, status, farmerId, pageable);
     }
 }

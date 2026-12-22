@@ -52,6 +52,20 @@ public class AnimalService {
         return animalRepository.save(animal);
     }
 
+    @Transactional
+    public Animal updateAnimalStatus(Long id, AnimalStatus newStatus) {
+        Animal animal = animalRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Animal not found with id: " + id));
+
+        if (animal.getStatus() == AnimalStatus.DECEASED && newStatus == AnimalStatus.ALIVE) {
+            throw new BusinessRuleViolationException(
+                    "A DECEASED animal cannot be changed back to ALIVE");
+        }
+
+        animal.setStatus(newStatus);
+        return animalRepository.save(animal);
+    }
+
     @Transactional(readOnly = true)
     public Animal getAnimalById(Long id) {
         return animalRepository.findById(id)

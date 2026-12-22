@@ -2,6 +2,7 @@ package com.somlits.livestockregistry.animal.controller;
 
 import com.somlits.livestockregistry.animal.dto.AnimalRequest;
 import com.somlits.livestockregistry.animal.dto.AnimalResponse;
+import com.somlits.livestockregistry.animal.dto.AnimalStatusRequest;
 import com.somlits.livestockregistry.animal.entity.Animal;
 import com.somlits.livestockregistry.animal.entity.AnimalStatus;
 import com.somlits.livestockregistry.animal.entity.Species;
@@ -48,5 +49,14 @@ public class AnimalController {
     public ResponseEntity<AnimalResponse> getAnimalById(@PathVariable Long id) {
         Animal animal = animalService.getAnimalById(id);
         return ResponseEntity.ok(new AnimalResponse(animal));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AnimalResponse> updateAnimalStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody AnimalStatusRequest request) {
+
+        Animal updatedAnimal = animalService.updateAnimalStatus(id, request.getStatus());
+        return ResponseEntity.ok(new AnimalResponse(updatedAnimal));
     }
 }

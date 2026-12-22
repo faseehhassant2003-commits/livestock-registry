@@ -13,6 +13,8 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     boolean existsByTagNumber(String tagNumber);
 
+    boolean existsByFarmer_IdAndStatus(Long farmerId, AnimalStatus status);
+
     @Query("""
             SELECT a FROM Animal a
             WHERE (:species IS NULL OR a.species = :species)

@@ -1,5 +1,8 @@
 package com.somlits.livestockregistry.farmer.service;
 
+import com.somlits.livestockregistry.animal.entity.AnimalStatus;
+import com.somlits.livestockregistry.animal.repository.AnimalRepository;
+import com.somlits.livestockregistry.exception.BusinessRuleViolationException;
 import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
@@ -15,9 +18,11 @@ import java.util.List;
 public class FarmerService {
 
     private final FarmerRepository farmerRepository;
+    private final AnimalRepository animalRepository;
 
-    public FarmerService(FarmerRepository farmerRepository) {
+    public FarmerService(FarmerRepository farmerRepository, AnimalRepository animalRepository) {
         this.farmerRepository = farmerRepository;
+        this.animalRepository = animalRepository;
     }
 
     public Farmer createFarmer(FarmerRequest request) {
@@ -73,6 +78,11 @@ public class FarmerService {
 
     public Farmer updateFarmerStatus(Long id, String status) {
         Farmer farmer = getFarmerById(id);
+        if ("INACTIVE".equalsIgnoreCase(status)
+                && animalRepository.existsByFarmer_IdAndStatus(farmer.getId(), AnimalStatus.ALIVE)) {
+            throw new BusinessRuleViolationException(
+                    "Farmer cannot be deactivated while owning ALIVE animals");
+        }
         farmer.setStatus(status);
         return farmerRepository.save(farmer);
     }

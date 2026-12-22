@@ -6,11 +6,12 @@ A Spring Boot REST API for managing farmers, livestock animals, and animal vacci
 
 - Java 21
 - Spring Boot 3.5.16
-- Maven
+- Maven Wrapper (Maven 3.9.9)
 - Spring Web and Spring Data JPA
 - H2 in-memory database
 - Jakarta Bean Validation
 - JUnit 5, Mockito, and MockMvc
+- Springdoc OpenAPI / Swagger UI
 
 ## Architecture
 
@@ -81,44 +82,56 @@ Vaccination registration validates the request and rejects vaccination records f
 ### Prerequisites
 
 - JDK 21
-- Maven 3.x
-- IntelliJ IDEA or another Java IDE (optional)
+- Internet connection for the first Maven Wrapper run (to download Maven, if not already cached)
 
-### Start
+### Start on Windows PowerShell
 
 From the project root, run:
 
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+### Start on macOS / Linux
+
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
 Alternatively, run `LivestockRegistryApplication.java` from the IDE.
 
 The application starts on port 8080 by default.
 
+## API documentation
+
+After starting the application, open Swagger UI:
+
+- `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
 ## Running tests
 
-Run all tests:
+Run all tests on Windows PowerShell:
 
-```bash
-mvn test
+```powershell
+.\mvnw.cmd test
 ```
 
 Run the clean verification build:
 
-```bash
-mvn clean verify
+```powershell
+.\mvnw.cmd clean verify
 ```
+
+On macOS / Linux, use `./mvnw test` and `./mvnw clean verify`.
 
 The current test suite contains 9 tests:
 - Animal controller tests: 2 (successful registration and invalid tag validation)
 - Animal service tests: 5 (business-rule checks)
-- Vaccination service tests: 1 (deceased animal validation)
+- Vaccination service test: 1 (deceased animal validation)
 - Application context test: 1
 
-The clean verification build was run successfully with 9 tests, 0 failures, and 0 errors.
-
-If the `mvn` command is not available in PowerShell, use the Maven installation configured in IntelliJ IDEA or add Maven's `bin` directory to the Windows PATH.
+The clean verification build completed successfully with 9 tests, 0 failures, and 0 errors.
 
 ## Database configuration
 
@@ -129,7 +142,7 @@ The project uses an H2 in-memory database for development and assessment.
 - Password: blank
 - H2 console: `http://localhost:8080/h2-console`
 
-Database records are cleared when the application restarts because the database is in memory.
+Database records are cleared when the application stops because the database is in memory. The H2 console uses the JDBC URL above.
 
 ## HTTP error handling
 
@@ -138,15 +151,22 @@ The global exception handler maps known conditions to HTTP responses, including:
 - `404 Not Found` when a requested resource does not exist
 - `409 Conflict` for duplicate resources and business-rule conflicts
 
-## Assessment status and remaining work
+## Assessment status
 
-Implemented: Farmer, Animal, and Vaccination APIs; pagination and filtering currently provided by the listing endpoints; service business rules; and the current automated test suite.
+Completed:
+- Farmer, Animal, and Vaccination APIs
+- Pagination and filtering on listing endpoints
+- Service business rules and request validation
+- 9 automated tests, including controller tests
+- Swagger / OpenAPI documentation
+- Maven Wrapper
+- Manual Postman checks for farmer listing and creation, animal listing and creation, and vaccination registration and history retrieval
+- README setup and usage documentation
 
-Still to verify or complete before final submission:
-- Add and verify the Maven Wrapper (`mvnw` / `mvnw.cmd`) if required by the submission environment.
-- Configure and verify Swagger/OpenAPI documentation.
-- Perform final manual checks of the H2 console and API endpoints.
-- Review the assessment requirements for any additional Tier 2 operations not implemented in this version.
+Final checks before submission:
+- Verify the H2 console can connect using the JDBC URL above.
+- Run `.\mvnw.cmd clean verify` from a clean working tree and confirm the build passes.
+- Review the final Git status and push any final documentation changes.
 
 ## Version control
 

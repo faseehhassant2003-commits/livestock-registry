@@ -3,14 +3,16 @@ package com.somlits.livestockregistry.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -44,9 +46,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleValidation(
             MethodArgumentNotValidException exception, HttpServletRequest request) {
 
-        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        List<FieldError> fieldErrors = new ArrayList<>();
         exception.getBindingResult().getFieldErrors().forEach(error ->
-                fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+                fieldErrors.add(new FieldError(error.getField(), error.getDefaultMessage())));
 
         ErrorResponse response = new ErrorResponse(
                 LocalDateTime.now(),
@@ -58,6 +60,20 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleMalformedJson(
+            HttpMessageNotReadableException exception, HttpServletRequest request) {
+        return buildResponse(HttpStatus.BAD_REQUEST,
+                "Malformed JSON request or invalid request value", request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException exception, HttpServletRequest request) {
+        return buildResponse(HttpStatus.METHOD_NOT_ALLOWED,
+                "HTTP method not supported for this endpoint", request);
     }
 
     private ResponseEntity<ErrorResponse> buildResponse(

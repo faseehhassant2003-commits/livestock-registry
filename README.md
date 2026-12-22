@@ -138,15 +138,15 @@ Run the clean verification build:
 
 On macOS / Linux, use `./mvnw test` and `./mvnw clean verify`.
 
-The current test suite contains 17 tests:
+The current test suite contains **19 tests**:
 - Animal controller tests: 5 (successful registration, invalid tag validation, and invalid pagination parameter checks)
 - Animal service tests: 5 (business-rule checks)
-- Farmer controller tests: 3 (invalid pagination parameter checks)
+- Farmer controller tests: 5 (invalid pagination, malformed JSON, and unsupported HTTP method responses)
 - Farmer service tests: 2 (farmer deactivation business rule)
 - Vaccination service test: 1 (deceased animal validation)
 - Application context test: 1
 
-The latest test run completed successfully with 17 tests, 0 failures, and 0 errors.
+The latest automated test run completed successfully with 19 tests, 0 failures, and 0 errors.
 
 ## Database configuration
 
@@ -161,15 +161,22 @@ Database records are cleared when the application stops because the database is 
 
 ## HTTP error handling
 
-The global exception handler maps known conditions to HTTP responses, including:
-- `400 Bad Request` for request validation failures
+The global exception handler returns a consistent JSON error response containing the timestamp, HTTP status, error name, message, and request path.
+
+It handles:
+- `400 Bad Request` for request validation failures, malformed JSON, invalid request values, and invalid pagination parameters
 - `404 Not Found` when a requested resource does not exist
+- `405 Method Not Allowed` when an HTTP method is not supported by an endpoint
 - `409 Conflict` for duplicate resources
 - `422 Unprocessable Entity` for business-rule violations that prevent the requested operation
 
+The `fieldErrors` array is included for request DTO validation failures and omitted for other error types.
+
 ## Review follow-up
 
-After the assessment review, the invalid animal pagination issue was addressed. The `GET /api/v1/animals` endpoint now validates that `page` is 0 or greater and `size` is at least 1. Invalid values return `400 Bad Request` through the global exception handler instead of causing an unhandled server error. Three MockMvc tests cover a negative page, zero size, and negative size. The same pagination validation was added to `GET /api/v1/farmers`, with three MockMvc tests covering the same invalid values.
+After the assessment review, invalid pagination parameters on both `GET /api/v1/animals` and `GET /api/v1/farmers` were addressed. Both endpoints now validate that `page` is 0 or greater and `size` is at least 1. Invalid values return `400 Bad Request` through the global exception handler instead of causing an unhandled server error. Three MockMvc tests cover invalid pagination values for each endpoint.
+
+The error response format was also standardized. Malformed JSON now returns a structured `400 Bad Request` response, and unsupported HTTP methods return a structured `405 Method Not Allowed` response. MockMvc tests cover both cases, and both responses were manually checked using Postman.
 
 ## Assessment status
 
@@ -177,21 +184,22 @@ Completed:
 - Farmer, Animal, and Vaccination APIs
 - Pagination and filtering on Animal and Farmer listing endpoints, with validation for invalid page and size values
 - Implemented service business rules and request validation
-- 17 automated tests, including controller and service tests
+- 19 automated tests, including controller and service tests
+- Standardized error responses for validation failures, malformed JSON, and unsupported HTTP methods
 - Swagger UI / OpenAPI endpoint is available
 - Maven Wrapper
 - SLF4J application logging in all three service classes, with INFO and WARN messages for important operations and business-rule outcomes
-- Manual Postman checks for farmer listing and creation, animal listing and creation, and vaccination registration and history retrieval
+- Manual Postman checks for farmer listing and creation, animal listing and creation, vaccination registration and history retrieval, malformed JSON, and unsupported HTTP method handling
 - README setup and usage documentation
 - Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
 
 Not implemented / remaining assessment items:
-- No additional assessment items are currently recorded in this README.
+- Additional assessment review items have not yet been addressed or verified.
 
 Final checks before submission:
 - Verify the H2 console can connect using the JDBC URL above.
 - Run `.\mvnw.cmd clean verify` from a clean working tree and confirm the build passes.
-- Review the final Git status and push any final documentation changes.
+- Review the final Git status and push any final changes when ready.
 
 ## Version control
 

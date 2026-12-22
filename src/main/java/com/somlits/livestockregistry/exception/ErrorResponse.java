@@ -3,7 +3,7 @@ package com.somlits.livestockregistry.exception;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.time.LocalDateTime;
-import java.util.Map;
+import java.util.List;
 
 public class ErrorResponse {
 
@@ -14,7 +14,7 @@ public class ErrorResponse {
     private String path;
 
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Map<String, String> fieldErrors;
+    private List<FieldError> fieldErrors;
 
     public ErrorResponse(LocalDateTime timestamp, int status, String error,
                          String message, String path) {
@@ -26,7 +26,7 @@ public class ErrorResponse {
     }
 
     public ErrorResponse(LocalDateTime timestamp, int status, String error,
-                         String message, String path, Map<String, String> fieldErrors) {
+                         String message, String path, List<FieldError> fieldErrors) {
         this(timestamp, status, error, message, path);
         this.fieldErrors = fieldErrors;
     }
@@ -51,7 +51,7 @@ public class ErrorResponse {
         return path;
     }
 
-    public Map<String, String> getFieldErrors() {
+    public List<FieldError> getFieldErrors() {
         return fieldErrors;
     }
 }

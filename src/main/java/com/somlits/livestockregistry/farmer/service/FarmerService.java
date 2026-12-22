@@ -4,6 +4,8 @@ import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +28,10 @@ public class FarmerService {
 
     public List<Farmer> getAllFarmers() {
         return farmerRepository.findAll();
+    }
+
+    public Page<Farmer> getAllFarmers(Pageable pageable) {
+        return farmerRepository.findAll(pageable);
     }
 
     public Farmer getFarmerById(Long id) {

@@ -3,6 +3,8 @@ package com.somlits.livestockregistry.farmer.controller;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.service.FarmerService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,8 +28,10 @@ public class FarmerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Farmer>> getAllFarmers() {
-        return ResponseEntity.ok(farmerService.getAllFarmers());
+    public ResponseEntity<Page<Farmer>> getAllFarmers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+        return ResponseEntity.ok(farmerService.getAllFarmers(PageRequest.of(page, size)));
     }
 
     @GetMapping("/{id}")

@@ -10,6 +10,8 @@ import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AnimalService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(AnimalService.class);
 
     private final AnimalRepository animalRepository;
     private final FarmerRepository farmerRepository;
@@ -28,7 +33,11 @@ public class AnimalService {
 
     @Transactional
     public Animal createAnimal(AnimalRequest request) {
+        log.info("Registering a new animal for farmer id: {}", request.getFarmerId());
+
         if (animalRepository.existsByTagNumber(request.getTagNumber())) {
+            log.warn("Animal registration rejected: tag number {} is already registered",
+                    request.getTagNumber());
             throw new DuplicateResourceException("Animal tag number already registered");
         }
 
@@ -37,6 +46,8 @@ public class AnimalService {
                         "Farmer not found with id: " + request.getFarmerId()));
 
         if (!"ACTIVE".equals(farmer.getStatus())) {
+            log.warn("Animal registration rejected: farmer id {} is not ACTIVE",
+                    request.getFarmerId());
             throw new BusinessRuleViolationException(
                     "Animal can only be registered to an ACTIVE farmer");
         }
@@ -49,30 +60,40 @@ public class AnimalService {
         animal.setDateOfBirth(request.getDateOfBirth());
         animal.setFarmer(farmer);
 
-        return animalRepository.save(animal);
+        Animal savedAnimal = animalRepository.save(animal);
+        log.info("Animal registered successfully with id: {}", savedAnimal.getId());
+        return savedAnimal;
     }
 
     @Transactional
     public Animal updateAnimalStatus(Long id, AnimalStatus newStatus) {
+        log.info("Updating status for animal id {} to {}", id, newStatus);
+
         Animal animal = animalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Animal not found with id: " + id));
 
         if (animal.getStatus() == AnimalStatus.DECEASED && newStatus == AnimalStatus.ALIVE) {
+            log.warn("Animal status update rejected for id {}: DECEASED animal cannot become ALIVE", id);
             throw new BusinessRuleViolationException(
                     "A DECEASED animal cannot be changed back to ALIVE");
         }
 
         animal.setStatus(newStatus);
-        return animalRepository.save(animal);
+        Animal updatedAnimal = animalRepository.save(animal);
+        log.info("Status updated successfully for animal id {}", id);
+        return updatedAnimal;
     }
 
     @Transactional
     public Animal transferAnimal(Long animalId, Long targetFarmerId) {
+        log.info("Transferring animal id {} to farmer id {}", animalId, targetFarmerId);
+
         Animal animal = animalRepository.findById(animalId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Animal not found with id: " + animalId));
 
         if (animal.getStatus() == AnimalStatus.DECEASED) {
+            log.warn("Animal transfer rejected for id {}: animal is DECEASED", animalId);
             throw new BusinessRuleViolationException(
                     "A DECEASED animal cannot be transferred");
         }
@@ -82,21 +103,27 @@ public class AnimalService {
                         "Farmer not found with id: " + targetFarmerId));
 
         if (!"ACTIVE".equals(targetFarmer.getStatus())) {
+            log.warn("Animal transfer rejected: target farmer id {} is not ACTIVE", targetFarmerId);
             throw new BusinessRuleViolationException(
                     "Animal can only be transferred to an ACTIVE farmer");
         }
 
         if (animal.getFarmer().getId().equals(targetFarmerId)) {
+            log.warn("Animal transfer rejected for id {}: already belongs to farmer id {}",
+                    animalId, targetFarmerId);
             throw new BusinessRuleViolationException(
                     "Animal is already registered to this farmer");
         }
 
         animal.setFarmer(targetFarmer);
-        return animalRepository.save(animal);
+        Animal transferredAnimal = animalRepository.save(animal);
+        log.info("Animal id {} transferred successfully to farmer id {}", animalId, targetFarmerId);
+        return transferredAnimal;
     }
 
     @Transactional(readOnly = true)
     public Animal getAnimalById(Long id) {
+        log.info("Retrieving animal with id: {}", id);
         return animalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Animal not found with id: " + id));
     }
@@ -107,6 +134,8 @@ public class AnimalService {
             Species species,
             AnimalStatus status,
             Long farmerId) {
+        log.info("Retrieving animals with filters - species: {}, status: {}, farmer id: {}",
+                species, status, farmerId);
         return animalRepository.findByFilters(species, status, farmerId, pageable);
     }
 }

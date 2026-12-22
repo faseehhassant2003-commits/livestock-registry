@@ -12,6 +12,7 @@ A Spring Boot REST API for managing farmers, livestock animals, and animal vacci
 - Jakarta Bean Validation
 - JUnit 5, Mockito, and MockMvc
 - Springdoc OpenAPI / Swagger UI
+- SLF4J application logging
 
 ## Architecture
 
@@ -76,6 +77,16 @@ Base path: `/api/v1/animals/{animalId}/vaccinations`
 | GET | `/api/v1/animals/{animalId}/vaccinations` | Get vaccination history for an animal |
 
 Vaccination registration validates the request and rejects vaccination records for deceased animals.
+
+## Application logging
+
+The application uses SLF4J logging in `FarmerService`, `AnimalService`, and `VaccinationService`. Each service has its own class-specific logger.
+
+Meaningful messages are recorded at appropriate levels:
+- **INFO:** successful or normal service operations, such as creating, retrieving, updating, listing, changing status, and transferring records.
+- **WARN:** business-rule or validation-related operations that are rejected, such as duplicate farmer mobile numbers, duplicate animal tags, inactive farmers, invalid animal transfers, and invalid vaccination attempts.
+
+Logging is implemented at the service layer to record important application operations and business-rule outcomes. Automatic logging of every incoming HTTP request is not configured because it is not required by this assessment.
 
 ## Running the application
 
@@ -164,13 +175,13 @@ Completed:
 - 11 automated tests, including controller and service tests
 - Swagger UI / OpenAPI endpoint is available
 - Maven Wrapper
+- SLF4J application logging in all three service classes, with INFO and WARN messages for important operations and business-rule outcomes
 - Manual Postman checks for farmer listing and creation, animal listing and creation, and vaccination registration and history retrieval
 - README setup and usage documentation
 - Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
 
 Not implemented / remaining assessment items:
-- SLF4J application logging has not yet been added.
-
+- No additional assessment items are currently recorded in this README.
 
 Final checks before submission:
 - Verify the H2 console can connect using the JDBC URL above.

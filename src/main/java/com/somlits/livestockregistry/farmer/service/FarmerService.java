@@ -8,6 +8,8 @@ import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,9 @@ import java.util.List;
 
 @Service
 public class FarmerService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(FarmerService.class);
 
     private final FarmerRepository farmerRepository;
     private final AnimalRepository animalRepository;
@@ -26,7 +31,10 @@ public class FarmerService {
     }
 
     public Farmer createFarmer(FarmerRequest request) {
+        log.info("Registering a new farmer");
+
         if (farmerRepository.existsByMobileNumber(request.getMobile())) {
+            log.warn("Farmer registration rejected: mobile number is already registered");
             throw new DuplicateResourceException("Mobile number already registered");
         }
 
@@ -35,18 +43,23 @@ public class FarmerService {
         farmer.setMobileNumber(request.getMobile());
         farmer.setVillage(request.getVillage());
 
-        return farmerRepository.save(farmer);
+        Farmer savedFarmer = farmerRepository.save(farmer);
+        log.info("Farmer registered successfully with id: {}", savedFarmer.getId());
+        return savedFarmer;
     }
 
     public List<Farmer> getAllFarmers() {
+        log.info("Retrieving all farmers");
         return farmerRepository.findAll();
     }
 
     public Page<Farmer> getAllFarmers(Pageable pageable) {
+        log.info("Retrieving farmers with pagination");
         return farmerRepository.findAll(pageable);
     }
 
     public Page<Farmer> getFarmers(Pageable pageable, String status) {
+        log.info("Retrieving farmers with status filter: {}", status);
         if (status == null || status.isBlank()) {
             return farmerRepository.findAll(pageable);
         }
@@ -54,42 +67,59 @@ public class FarmerService {
     }
 
     public Farmer getFarmerById(Long id) {
+        log.info("Retrieving farmer with id: {}", id);
         return farmerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
     }
 
     public List<Farmer> getFarmersByStatus(String status) {
+        log.info("Retrieving farmers with status: {}", status);
         return farmerRepository.findByStatus(status);
     }
 
     public Farmer updateFarmer(Long id, FarmerRequest request) {
+        log.info("Updating farmer with id: {}", id);
+
         Farmer existingFarmer = farmerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
 
         if (farmerRepository.existsByMobileNumberAndIdNot(request.getMobile(), id)) {
+            log.warn("Farmer update rejected for id {}: mobile number is already registered", id);
             throw new DuplicateResourceException("Mobile number already registered");
         }
 
         existingFarmer.setName(request.getName());
         existingFarmer.setMobileNumber(request.getMobile());
         existingFarmer.setVillage(request.getVillage());
-        return farmerRepository.save(existingFarmer);
+
+        Farmer updatedFarmer = farmerRepository.save(existingFarmer);
+        log.info("Farmer updated successfully with id: {}", id);
+        return updatedFarmer;
     }
 
     public Farmer updateFarmerStatus(Long id, String status) {
+        log.info("Updating status for farmer id {} to {}", id, status);
+
         Farmer farmer = getFarmerById(id);
         if ("INACTIVE".equalsIgnoreCase(status)
                 && animalRepository.existsByFarmer_IdAndStatus(farmer.getId(), AnimalStatus.ALIVE)) {
+            log.warn("Farmer deactivation rejected for id {}: farmer owns alive animals", id);
             throw new BusinessRuleViolationException(
                     "Farmer cannot be deactivated while owning ALIVE animals");
         }
         farmer.setStatus(status);
-        return farmerRepository.save(farmer);
+
+        Farmer updatedFarmer = farmerRepository.save(farmer);
+        log.info("Status updated successfully for farmer id {}", id);
+        return updatedFarmer;
     }
 
     public void deleteFarmer(Long id) {
+        log.info("Deleting farmer with id: {}", id);
+
         Farmer farmer = farmerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
         farmerRepository.delete(farmer);
+        log.info("Farmer deleted successfully with id: {}", id);
     }
 }

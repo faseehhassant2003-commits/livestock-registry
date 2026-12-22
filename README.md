@@ -138,14 +138,15 @@ Run the clean verification build:
 
 On macOS / Linux, use `./mvnw test` and `./mvnw clean verify`.
 
-The current test suite contains 14 tests:
+The current test suite contains 17 tests:
 - Animal controller tests: 5 (successful registration, invalid tag validation, and invalid pagination parameter checks)
 - Animal service tests: 5 (business-rule checks)
+- Farmer controller tests: 3 (invalid pagination parameter checks)
 - Farmer service tests: 2 (farmer deactivation business rule)
 - Vaccination service test: 1 (deceased animal validation)
 - Application context test: 1
 
-The latest test run completed successfully with 14 tests, 0 failures, and 0 errors.
+The latest test run completed successfully with 17 tests, 0 failures, and 0 errors.
 
 ## Database configuration
 
@@ -168,15 +169,15 @@ The global exception handler maps known conditions to HTTP responses, including:
 
 ## Review follow-up
 
-After the assessment review, the invalid animal pagination issue was addressed. The `GET /api/v1/animals` endpoint now validates that `page` is 0 or greater and `size` is at least 1. Invalid values return `400 Bad Request` through the global exception handler instead of causing an unhandled server error. Three MockMvc tests cover a negative page, zero size, and negative size.
+After the assessment review, the invalid animal pagination issue was addressed. The `GET /api/v1/animals` endpoint now validates that `page` is 0 or greater and `size` is at least 1. Invalid values return `400 Bad Request` through the global exception handler instead of causing an unhandled server error. Three MockMvc tests cover a negative page, zero size, and negative size. The same pagination validation was added to `GET /api/v1/farmers`, with three MockMvc tests covering the same invalid values.
 
 ## Assessment status
 
 Completed:
 - Farmer, Animal, and Vaccination APIs
-- Pagination and filtering on listing endpoints, with validation for invalid page and size values
+- Pagination and filtering on Animal and Farmer listing endpoints, with validation for invalid page and size values
 - Implemented service business rules and request validation
-- 14 automated tests, including controller and service tests
+- 17 automated tests, including controller and service tests
 - Swagger UI / OpenAPI endpoint is available
 - Maven Wrapper
 - SLF4J application logging in all three service classes, with INFO and WARN messages for important operations and business-rule outcomes

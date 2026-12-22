@@ -6,6 +6,7 @@ import com.somlits.livestockregistry.farmer.dto.FarmerStatusRequest;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.service.FarmerService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -30,8 +31,8 @@ public class FarmerController {
 
     @GetMapping
     public ResponseEntity<Page<FarmerResponse>> getAllFarmers(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Page must be 0 or greater") int page,
+            @RequestParam(defaultValue = "5") @Min(value = 1, message = "Size must be at least 1") int size,
             @RequestParam(required = false) String status) {
         Page<FarmerResponse> response = farmerService
                 .getFarmers(PageRequest.of(page, size), status)

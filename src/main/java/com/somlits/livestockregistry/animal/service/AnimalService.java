@@ -9,6 +9,7 @@ import com.somlits.livestockregistry.exception.BusinessRuleViolationException;
 import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
+import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +46,7 @@ public class AnimalService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Farmer not found with id: " + request.getFarmerId()));
 
-        if (!"ACTIVE".equals(farmer.getStatus())) {
+        if (farmer.getStatus() != FarmerStatus.ACTIVE) {
             log.warn("Animal registration rejected: farmer id {} is not ACTIVE",
                     request.getFarmerId());
             throw new BusinessRuleViolationException(
@@ -102,7 +103,7 @@ public class AnimalService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Farmer not found with id: " + targetFarmerId));
 
-        if (!"ACTIVE".equals(targetFarmer.getStatus())) {
+        if (targetFarmer.getStatus() != FarmerStatus.ACTIVE) {
             log.warn("Animal transfer rejected: target farmer id {} is not ACTIVE", targetFarmerId);
             throw new BusinessRuleViolationException(
                     "Animal can only be transferred to an ACTIVE farmer");

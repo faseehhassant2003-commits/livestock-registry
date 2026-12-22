@@ -14,10 +14,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class FarmerService {
 
     private static final Logger log =
@@ -31,6 +33,7 @@ public class FarmerService {
         this.animalRepository = animalRepository;
     }
 
+    @Transactional
     public Farmer createFarmer(FarmerRequest request) {
         log.info("Registering a new farmer");
 
@@ -78,6 +81,7 @@ public class FarmerService {
         return farmerRepository.findByStatus(status);
     }
 
+    @Transactional
     public Farmer updateFarmer(Long id, FarmerRequest request) {
         log.info("Updating farmer with id: {}", id);
 
@@ -98,6 +102,7 @@ public class FarmerService {
         return updatedFarmer;
     }
 
+    @Transactional
     public Farmer updateFarmerStatus(Long id, FarmerStatus status) {
         log.info("Updating status for farmer id {} to {}", id, status);
 
@@ -115,6 +120,7 @@ public class FarmerService {
         return updatedFarmer;
     }
 
+    @Transactional
     public void deleteFarmer(Long id) {
         log.info("Deleting farmer with id: {}", id);
 

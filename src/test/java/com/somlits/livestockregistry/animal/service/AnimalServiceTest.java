@@ -149,4 +149,58 @@ class AnimalServiceTest {
         // The animal must not be saved.
         verify(animalRepository, never()).save(org.mockito.ArgumentMatchers.any(Animal.class));
     }
+
+    @Test
+    void createAnimal_whenFarmerIsActive_savesAnimal() {
+        Long farmerId = 1L;
+        Farmer activeFarmer = new Farmer();
+        activeFarmer.setId(farmerId);
+        activeFarmer.setStatus(FarmerStatus.ACTIVE);
+
+        AnimalRequest request = new AnimalRequest();
+        request.setTagNumber("123456789012");
+        request.setSpecies(Species.COW);
+        request.setBreed("Jersey");
+        request.setGender(Gender.FEMALE);
+        request.setDateOfBirth(LocalDate.of(2023, 5, 10));
+        request.setFarmerId(farmerId);
+
+        when(farmerRepository.findById(farmerId))
+                .thenReturn(Optional.of(activeFarmer));
+        when(animalRepository.save(org.mockito.ArgumentMatchers.any(Animal.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        animalService.createAnimal(request);
+
+        verify(animalRepository).save(org.mockito.ArgumentMatchers.any(Animal.class));
+    }
+
+    @Test
+    void transferAnimal_whenTargetFarmerIsActive_transfersAnimal() {
+        Long animalId = 1L;
+        Long currentFarmerId = 2L;
+        Long targetFarmerId = 3L;
+
+        Farmer currentFarmer = new Farmer();
+        currentFarmer.setId(currentFarmerId);
+        currentFarmer.setStatus(FarmerStatus.ACTIVE);
+
+        Farmer targetFarmer = new Farmer();
+        targetFarmer.setId(targetFarmerId);
+        targetFarmer.setStatus(FarmerStatus.ACTIVE);
+
+        Animal animal = new Animal();
+        animal.setStatus(AnimalStatus.ALIVE);
+        animal.setFarmer(currentFarmer);
+
+        when(animalRepository.findById(animalId))
+                .thenReturn(Optional.of(animal));
+        when(farmerRepository.findById(targetFarmerId))
+                .thenReturn(Optional.of(targetFarmer));
+        when(animalRepository.save(animal)).thenReturn(animal);
+
+        animalService.transferAnimal(animalId, targetFarmerId);
+
+        verify(animalRepository).save(animal);
+    }
 }

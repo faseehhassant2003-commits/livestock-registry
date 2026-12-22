@@ -138,15 +138,15 @@ Run the clean verification build:
 
 On macOS / Linux, use `./mvnw test` and `./mvnw clean verify`.
 
-The current test suite contains **20 tests**:
+The current test suite contains **22 tests**:
 - Animal controller tests: 5 (successful registration, invalid tag validation, and invalid pagination parameter checks)
-- Animal service tests: 5 (business-rule checks)
+- Animal service tests: 7 (business-rule checks, including active-farmer registration and transfer checks)
 - Farmer controller tests: 6 (invalid pagination, malformed JSON, unsupported HTTP method, and database constraint conflict responses)
 - Farmer service tests: 2 (farmer deactivation business rule)
 - Vaccination service test: 1 (deceased animal validation)
 - Application context test: 1
 
-The latest automated test run completed successfully with 20 tests, 0 failures, and 0 errors.
+The latest automated test run completed successfully with 22 tests, 0 failures, and 0 errors.
 
 ## Database configuration
 
@@ -180,7 +180,9 @@ The error response format was also standardized. Malformed JSON now returns a st
 
 Database integrity constraint violations are now handled as `409 Conflict` by the global exception handler. This covers the race-condition case where two simultaneous requests pass the service-level duplicate check, but the database unique constraint rejects one of them during saving. A MockMvc test verifies that a database integrity exception produces the standard 409 response. A manual concurrent farmer-registration test also passed: one request returned `201 Created` and the other returned `409 Conflict`, instead of `500 Internal Server Error`.
 
-Farmer status was changed from a plain `String` to the `FarmerStatus` enum with `ACTIVE` and `INACTIVE` values. The enum is persisted using `@Enumerated(EnumType.STRING)`. The Farmer entity, status request and response DTOs, repository queries, service methods, controller filter parameter, and affected tests were updated. The API continues to represent these enum values as JSON strings, so the status names remain `ACTIVE` and `INACTIVE`.
+Farmer status was changed from a plain `String` to the `FarmerStatus` enum with `ACTIVE` and `INACTIVE` values. Animal creation and transfer checks also compare against this enum, keeping the active-farmer business rule consistent. The enum is persisted using `@Enumerated(EnumType.STRING)`. The Farmer entity, status request and response DTOs, repository queries, service methods, controller filter parameter, and affected tests were updated. The API continues to represent these enum values as JSON strings, so the status names remain `ACTIVE` and `INACTIVE`.
+
+FarmerService now uses a class-level read-only transaction by default, with write transactions on create, update, status update, and delete operations. AnimalService and VaccinationService already had appropriate transaction boundaries, so no transaction changes were needed there.
 
 ## Assessment status
 
@@ -188,7 +190,7 @@ Completed:
 - Farmer, Animal, and Vaccination APIs
 - Pagination and filtering on Animal and Farmer listing endpoints, with validation for invalid page and size values
 - Implemented service business rules and request validation
-- 20 automated tests, including controller and service tests
+- 22 automated tests, including controller and service tests
 - Standardized error responses for validation failures, malformed JSON, unsupported HTTP methods, and database integrity constraint violations
 - Farmer status uses a `FarmerStatus` enum with `ACTIVE` and `INACTIVE` values
 - Swagger UI / OpenAPI endpoint is available

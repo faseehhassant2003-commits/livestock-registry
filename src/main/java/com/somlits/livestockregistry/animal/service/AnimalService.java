@@ -1,0 +1,56 @@
+package com.somlits.livestockregistry.animal.service;
+
+import com.somlits.livestockregistry.animal.dto.AnimalRequest;
+import com.somlits.livestockregistry.animal.entity.Animal;
+import com.somlits.livestockregistry.animal.repository.AnimalRepository;
+import com.somlits.livestockregistry.exception.BusinessRuleViolationException;
+import com.somlits.livestockregistry.exception.DuplicateResourceException;
+import com.somlits.livestockregistry.exception.ResourceNotFoundException;
+import com.somlits.livestockregistry.farmer.entity.Farmer;
+import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class AnimalService {
+
+    private final AnimalRepository animalRepository;
+    private final FarmerRepository farmerRepository;
+
+    public AnimalService(AnimalRepository animalRepository, FarmerRepository farmerRepository) {
+        this.animalRepository = animalRepository;
+        this.farmerRepository = farmerRepository;
+    }
+
+    @Transactional
+    public Animal createAnimal(AnimalRequest request) {
+        if (animalRepository.existsByTagNumber(request.getTagNumber())) {
+            throw new DuplicateResourceException("Animal tag number already registered");
+        }
+
+        Farmer farmer = farmerRepository.findById(request.getFarmerId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Farmer not found with id: " + request.getFarmerId()));
+
+        if (!"ACTIVE".equals(farmer.getStatus())) {
+            throw new BusinessRuleViolationException(
+                    "Animal can only be registered to an ACTIVE farmer");
+        }
+
+        Animal animal = new Animal();
+        animal.setTagNumber(request.getTagNumber());
+        animal.setSpecies(request.getSpecies());
+        animal.setBreed(request.getBreed());
+        animal.setGender(request.getGender());
+        animal.setDateOfBirth(request.getDateOfBirth());
+        animal.setFarmer(farmer);
+
+        return animalRepository.save(animal);
+    }
+
+    @Transactional(readOnly = true)
+    public Animal getAnimalById(Long id) {
+        return animalRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Animal not found with id: " + id));
+    }
+}

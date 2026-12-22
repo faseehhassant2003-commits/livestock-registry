@@ -125,13 +125,14 @@ Run the clean verification build:
 
 On macOS / Linux, use `./mvnw test` and `./mvnw clean verify`.
 
-The current test suite contains 9 tests:
+The current test suite contains 11 tests:
 - Animal controller tests: 2 (successful registration and invalid tag validation)
 - Animal service tests: 5 (business-rule checks)
+- Farmer service tests: 2 (farmer deactivation business rule)
 - Vaccination service test: 1 (deceased animal validation)
 - Application context test: 1
 
-The clean verification build completed successfully with 9 tests, 0 failures, and 0 errors.
+The latest clean verification build completed successfully with 11 tests, 0 failures, and 0 errors.
 
 ## Database configuration
 
@@ -157,12 +158,16 @@ The global exception handler maps known conditions to HTTP responses, including:
 Completed:
 - Farmer, Animal, and Vaccination APIs
 - Pagination and filtering on listing endpoints
-- Service business rules and request validation
-- 9 automated tests, including controller tests
-- Swagger / OpenAPI documentation
+- Implemented service business rules and request validation
+- 11 automated tests, including controller and service tests
+- Swagger UI / OpenAPI endpoint is available
 - Maven Wrapper
 - Manual Postman checks for farmer listing and creation, animal listing and creation, and vaccination registration and history retrieval
 - README setup and usage documentation
+
+Not implemented / remaining assessment items:
+- SLF4J application logging has not yet been added.
+- Sample seed data for Swagger click-through has not yet been configured.
 
 Final checks before submission:
 - Verify the H2 console can connect using the JDBC URL above.

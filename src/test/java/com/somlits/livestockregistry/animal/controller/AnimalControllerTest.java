@@ -21,6 +21,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -93,5 +94,23 @@ class AnimalControllerTest {
                 .andExpect(status().isBadRequest());
 
         verify(animalService, never()).createAnimal(any(AnimalRequest.class));
+    }
+
+    @Test
+    void getAnimals_withNegativePage_returns400BadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/animals").param("page", "-1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getAnimals_withZeroSize_returns400BadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/animals").param("size", "0"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getAnimals_withNegativeSize_returns400BadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/animals").param("size", "-1"))
+                .andExpect(status().isBadRequest());
     }
 }

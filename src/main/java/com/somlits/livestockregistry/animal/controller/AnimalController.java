@@ -9,6 +9,7 @@ import com.somlits.livestockregistry.animal.entity.AnimalStatus;
 import com.somlits.livestockregistry.animal.entity.Species;
 import com.somlits.livestockregistry.animal.service.AnimalService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -33,8 +34,8 @@ public class AnimalController {
 
     @GetMapping
     public ResponseEntity<Page<AnimalResponse>> getAllAnimals(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Page must be 0 or greater") int page,
+            @RequestParam(defaultValue = "5") @Min(value = 1, message = "Size must be at least 1") int size,
             @RequestParam(required = false) Species species,
             @RequestParam(required = false) AnimalStatus status,
             @RequestParam(required = false) Long farmerId) {

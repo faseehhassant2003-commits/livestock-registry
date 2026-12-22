@@ -102,6 +102,8 @@ Alternatively, run `LivestockRegistryApplication.java` from the IDE.
 
 The application starts on port 8080 by default.
 
+On startup, `DataInitializer` inserts sample data (2 farmers, 4 animals, and 4 vaccinations) when the farmer table is empty. It skips seeding when at least one farmer already exists.
+
 ## API documentation
 
 After starting the application, open Swagger UI:
@@ -164,10 +166,11 @@ Completed:
 - Maven Wrapper
 - Manual Postman checks for farmer listing and creation, animal listing and creation, and vaccination registration and history retrieval
 - README setup and usage documentation
+- Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
 
 Not implemented / remaining assessment items:
 - SLF4J application logging has not yet been added.
-- Sample seed data for Swagger click-through has not yet been configured.
+
 
 Final checks before submission:
 - Verify the H2 console can connect using the JDBC URL above.

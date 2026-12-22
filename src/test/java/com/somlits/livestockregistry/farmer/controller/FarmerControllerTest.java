@@ -5,9 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -60,6 +63,22 @@ class FarmerControllerTest {
                 .andExpect(jsonPath("$.status").value(405))
                 .andExpect(jsonPath("$.message").value(
                         "HTTP method not supported for this endpoint"))
+                .andExpect(jsonPath("$.path").value("/api/v1/farmers"));
+    }
+
+    @Test
+    void createFarmer_whenDatabaseConstraintIsViolated_returns409Conflict() throws Exception {
+        when(farmerService.createFarmer(any()))
+                .thenThrow(new DataIntegrityViolationException("Unique constraint violated"));
+
+        mockMvc.perform(post("/api/v1/farmers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Race Test Farmer\","
+                                + "\"mobile\":\"9876543211\","
+                                + "\"village\":\"Kundoor\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
                 .andExpect(jsonPath("$.path").value("/api/v1/farmers"));
     }
 }

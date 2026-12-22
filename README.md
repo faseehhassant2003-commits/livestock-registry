@@ -138,15 +138,15 @@ Run the clean verification build:
 
 On macOS / Linux, use `./mvnw test` and `./mvnw clean verify`.
 
-The current test suite contains **19 tests**:
+The current test suite contains **20 tests**:
 - Animal controller tests: 5 (successful registration, invalid tag validation, and invalid pagination parameter checks)
 - Animal service tests: 5 (business-rule checks)
-- Farmer controller tests: 5 (invalid pagination, malformed JSON, and unsupported HTTP method responses)
+- Farmer controller tests: 6 (invalid pagination, malformed JSON, unsupported HTTP method, and database constraint conflict responses)
 - Farmer service tests: 2 (farmer deactivation business rule)
 - Vaccination service test: 1 (deceased animal validation)
 - Application context test: 1
 
-The latest automated test run completed successfully with 19 tests, 0 failures, and 0 errors.
+The latest automated test run completed successfully with 20 tests, 0 failures, and 0 errors.
 
 ## Database configuration
 
@@ -167,7 +167,7 @@ It handles:
 - `400 Bad Request` for request validation failures, malformed JSON, invalid request values, and invalid pagination parameters
 - `404 Not Found` when a requested resource does not exist
 - `405 Method Not Allowed` when an HTTP method is not supported by an endpoint
-- `409 Conflict` for duplicate resources
+- `409 Conflict` for duplicate resources and database integrity constraint violations
 - `422 Unprocessable Entity` for business-rule violations that prevent the requested operation
 
 The `fieldErrors` array is included for request DTO validation failures and omitted for other error types.
@@ -178,18 +178,20 @@ After the assessment review, invalid pagination parameters on both `GET /api/v1/
 
 The error response format was also standardized. Malformed JSON now returns a structured `400 Bad Request` response, and unsupported HTTP methods return a structured `405 Method Not Allowed` response. MockMvc tests cover both cases, and both responses were manually checked using Postman.
 
+Database integrity constraint violations are now handled as `409 Conflict` by the global exception handler. This covers the race-condition case where two simultaneous requests pass the service-level duplicate check, but the database unique constraint rejects one of them during saving. A MockMvc test verifies that a database integrity exception produces the standard 409 response. A manual concurrent farmer-registration test also passed: one request returned `201 Created` and the other returned `409 Conflict`, instead of `500 Internal Server Error`.
+
 ## Assessment status
 
 Completed:
 - Farmer, Animal, and Vaccination APIs
 - Pagination and filtering on Animal and Farmer listing endpoints, with validation for invalid page and size values
 - Implemented service business rules and request validation
-- 19 automated tests, including controller and service tests
-- Standardized error responses for validation failures, malformed JSON, and unsupported HTTP methods
+- 20 automated tests, including controller and service tests
+- Standardized error responses for validation failures, malformed JSON, unsupported HTTP methods, and database integrity constraint violations
 - Swagger UI / OpenAPI endpoint is available
 - Maven Wrapper
 - SLF4J application logging in all three service classes, with INFO and WARN messages for important operations and business-rule outcomes
-- Manual Postman checks for farmer listing and creation, animal listing and creation, vaccination registration and history retrieval, malformed JSON, and unsupported HTTP method handling
+- Manual Postman checks for farmer listing and creation, animal listing and creation, vaccination registration and history retrieval, malformed JSON, unsupported HTTP method handling, and concurrent duplicate farmer registration (201 and 409)
 - README setup and usage documentation
 - Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
 

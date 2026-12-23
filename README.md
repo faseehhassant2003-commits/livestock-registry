@@ -233,3 +233,16 @@ The API response JSON fields remain unchanged; only the internal responsibility 
 AnimalService now returns `AnimalResponse` DTOs for animal creation, retrieval, listing, status updates, and transfers. The service maps saved or retrieved `Animal` entities to response DTOs before returning. AnimalController therefore returns the service response directly and no longer converts `Animal` entities into DTOs. The repository remains responsible for database access and persistence; this change only moves response mapping into the service layer.
 
 The existing animal business rules and API response fields were kept unchanged. The Animal controller test was updated to mock the new service return type. The full automated test suite was run after this change; all 22 tests passed. Animal endpoints have not yet been manually rechecked in Postman after this refactoring.
+
+
+## Swagger endpoint documentation
+
+All three API controllers include OpenAPI annotations so that the Swagger UI describes the available endpoints and their expected HTTP responses.
+
+- **Farmer APIs** (`/api/v1/farmers`): The controller is grouped with the `Farmer APIs` tag. Each endpoint has an operation summary and descriptions of its documented success and error responses.
+- **Animal APIs** (`/api/v1/animals`): The controller is grouped with the `Animal APIs` tag. The documentation describes animal registration, listing and filtering, retrieval, status updates, and transfers, including relevant validation and business-rule responses.
+- **Vaccination APIs** (`/api/v1/animals/{animalId}/vaccinations`): The controller is grouped with the `Vaccination APIs` tag. The documentation describes vaccination registration and history retrieval, including validation, missing-animal, and business-rule responses.
+
+Open Swagger UI at `http://localhost:8080/swagger-ui/index.html` while the application is running. Expand each group to inspect the endpoint summaries and documented response codes. The OpenAPI JSON is available at `http://localhost:8080/v3/api-docs`.
+
+These annotations document the existing API behavior; they do not change the endpoint URLs, request/response DTOs, or business logic.

@@ -2,6 +2,7 @@ package com.somlits.livestockregistry.animal.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.somlits.livestockregistry.animal.dto.AnimalRequest;
+import com.somlits.livestockregistry.animal.dto.AnimalResponse;
 import com.somlits.livestockregistry.animal.entity.Animal;
 import com.somlits.livestockregistry.animal.entity.AnimalStatus;
 import com.somlits.livestockregistry.animal.entity.Gender;
@@ -40,7 +41,6 @@ class AnimalControllerTest {
 
     @Test
     void createAnimal_returns201Created() throws Exception {
-        // Arrange: prepare a valid request.
         AnimalRequest request = new AnimalRequest();
         request.setTagNumber("123456789012");
         request.setSpecies(Species.COW);
@@ -49,7 +49,6 @@ class AnimalControllerTest {
         request.setDateOfBirth(LocalDate.of(2023, 5, 10));
         request.setFarmerId(1L);
 
-        // Prepare the animal returned by the mocked service.
         Farmer farmer = new Farmer();
         farmer.setId(1L);
 
@@ -64,9 +63,8 @@ class AnimalControllerTest {
         savedAnimal.setFarmer(farmer);
 
         when(animalService.createAnimal(any(AnimalRequest.class)))
-                .thenReturn(savedAnimal);
+                .thenReturn(new AnimalResponse(savedAnimal));
 
-        // Act + Assert: send POST and verify the HTTP response.
         mockMvc.perform(post("/api/v1/animals")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -78,7 +76,6 @@ class AnimalControllerTest {
 
     @Test
     void createAnimal_withInvalidTagNumber_returns400BadRequest() throws Exception {
-        // Arrange: all required fields are valid except the 12-digit tag number.
         AnimalRequest request = new AnimalRequest();
         request.setTagNumber("12345");
         request.setSpecies(Species.COW);
@@ -87,7 +84,6 @@ class AnimalControllerTest {
         request.setDateOfBirth(LocalDate.of(2023, 5, 10));
         request.setFarmerId(1L);
 
-        // Act + Assert: validation should reject the request before calling the service.
         mockMvc.perform(post("/api/v1/animals")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))

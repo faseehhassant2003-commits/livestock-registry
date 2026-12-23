@@ -1,6 +1,7 @@
 package com.somlits.livestockregistry.animal.service;
 
 import com.somlits.livestockregistry.animal.dto.AnimalRequest;
+import com.somlits.livestockregistry.animal.dto.AnimalResponse;
 import com.somlits.livestockregistry.animal.entity.Animal;
 import com.somlits.livestockregistry.animal.entity.AnimalStatus;
 import com.somlits.livestockregistry.animal.entity.Species;
@@ -33,7 +34,7 @@ public class AnimalService {
     }
 
     @Transactional
-    public Animal createAnimal(AnimalRequest request) {
+    public AnimalResponse createAnimal(AnimalRequest request) {
         log.info("Registering a new animal for farmer id: {}", request.getFarmerId());
 
         if (animalRepository.existsByTagNumber(request.getTagNumber())) {
@@ -63,11 +64,11 @@ public class AnimalService {
 
         Animal savedAnimal = animalRepository.save(animal);
         log.info("Animal registered successfully with id: {}", savedAnimal.getId());
-        return savedAnimal;
+        return new AnimalResponse(savedAnimal);
     }
 
     @Transactional
-    public Animal updateAnimalStatus(Long id, AnimalStatus newStatus) {
+    public AnimalResponse updateAnimalStatus(Long id, AnimalStatus newStatus) {
         log.info("Updating status for animal id {} to {}", id, newStatus);
 
         Animal animal = animalRepository.findById(id)
@@ -82,11 +83,11 @@ public class AnimalService {
         animal.setStatus(newStatus);
         Animal updatedAnimal = animalRepository.save(animal);
         log.info("Status updated successfully for animal id {}", id);
-        return updatedAnimal;
+        return new AnimalResponse(updatedAnimal);
     }
 
     @Transactional
-    public Animal transferAnimal(Long animalId, Long targetFarmerId) {
+    public AnimalResponse transferAnimal(Long animalId, Long targetFarmerId) {
         log.info("Transferring animal id {} to farmer id {}", animalId, targetFarmerId);
 
         Animal animal = animalRepository.findById(animalId)
@@ -119,24 +120,26 @@ public class AnimalService {
         animal.setFarmer(targetFarmer);
         Animal transferredAnimal = animalRepository.save(animal);
         log.info("Animal id {} transferred successfully to farmer id {}", animalId, targetFarmerId);
-        return transferredAnimal;
+        return new AnimalResponse(transferredAnimal);
     }
 
     @Transactional(readOnly = true)
-    public Animal getAnimalById(Long id) {
+    public AnimalResponse getAnimalById(Long id) {
         log.info("Retrieving animal with id: {}", id);
-        return animalRepository.findById(id)
+        Animal animal = animalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Animal not found with id: " + id));
+        return new AnimalResponse(animal);
     }
 
     @Transactional(readOnly = true)
-    public Page<Animal> getAnimals(
+    public Page<AnimalResponse> getAnimals(
             Pageable pageable,
             Species species,
             AnimalStatus status,
             Long farmerId) {
         log.info("Retrieving animals with filters - species: {}, status: {}, farmer id: {}",
                 species, status, farmerId);
-        return animalRepository.findByFilters(species, status, farmerId, pageable);
+        return animalRepository.findByFilters(species, status, farmerId, pageable)
+                .map(AnimalResponse::new);
     }
 }

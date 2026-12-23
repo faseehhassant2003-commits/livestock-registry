@@ -226,3 +226,10 @@ The Farmer endpoints were manually checked in Postman after this refactoring:
 - `PATCH /api/v1/farmers/{id}/status` — changed the farmer status from `ACTIVE` to `INACTIVE`.
 
 The API response JSON fields remain unchanged; only the internal responsibility for mapping the entity to the response DTO moved from the controller to the service.
+
+
+## Animal response DTO boundary
+
+AnimalService now returns `AnimalResponse` DTOs for animal creation, retrieval, listing, status updates, and transfers. The service maps saved or retrieved `Animal` entities to response DTOs before returning. AnimalController therefore returns the service response directly and no longer converts `Animal` entities into DTOs. The repository remains responsible for database access and persistence; this change only moves response mapping into the service layer.
+
+The existing animal business rules and API response fields were kept unchanged. The Animal controller test was updated to mock the new service return type. The full automated test suite was run after this change; all 22 tests passed. Animal endpoints have not yet been manually rechecked in Postman after this refactoring.

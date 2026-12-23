@@ -4,7 +4,6 @@ import com.somlits.livestockregistry.animal.dto.AnimalRequest;
 import com.somlits.livestockregistry.animal.dto.AnimalResponse;
 import com.somlits.livestockregistry.animal.dto.AnimalStatusRequest;
 import com.somlits.livestockregistry.animal.dto.AnimalTransferRequest;
-import com.somlits.livestockregistry.animal.entity.Animal;
 import com.somlits.livestockregistry.animal.entity.AnimalStatus;
 import com.somlits.livestockregistry.animal.entity.Species;
 import com.somlits.livestockregistry.animal.service.AnimalService;
@@ -28,8 +27,8 @@ public class AnimalController {
 
     @PostMapping
     public ResponseEntity<AnimalResponse> createAnimal(@Valid @RequestBody AnimalRequest request) {
-        Animal createdAnimal = animalService.createAnimal(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AnimalResponse(createdAnimal));
+        AnimalResponse createdAnimal = animalService.createAnimal(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdAnimal);
     }
 
     @GetMapping
@@ -41,16 +40,14 @@ public class AnimalController {
             @RequestParam(required = false) Long farmerId) {
 
         Page<AnimalResponse> response = animalService
-                .getAnimals(PageRequest.of(page, size), species, status, farmerId)
-                .map(AnimalResponse::new);
+                .getAnimals(PageRequest.of(page, size), species, status, farmerId);
 
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<AnimalResponse> getAnimalById(@PathVariable Long id) {
-        Animal animal = animalService.getAnimalById(id);
-        return ResponseEntity.ok(new AnimalResponse(animal));
+        return ResponseEntity.ok(animalService.getAnimalById(id));
     }
 
     @PatchMapping("/{id}/status")
@@ -58,8 +55,8 @@ public class AnimalController {
             @PathVariable Long id,
             @Valid @RequestBody AnimalStatusRequest request) {
 
-        Animal updatedAnimal = animalService.updateAnimalStatus(id, request.getStatus());
-        return ResponseEntity.ok(new AnimalResponse(updatedAnimal));
+        AnimalResponse updatedAnimal = animalService.updateAnimalStatus(id, request.getStatus());
+        return ResponseEntity.ok(updatedAnimal);
     }
 
     @PostMapping("/{id}/transfer")
@@ -67,7 +64,8 @@ public class AnimalController {
             @PathVariable Long id,
             @Valid @RequestBody AnimalTransferRequest request) {
 
-        Animal transferredAnimal = animalService.transferAnimal(id, request.getTargetFarmerId());
-        return ResponseEntity.ok(new AnimalResponse(transferredAnimal));
+        AnimalResponse transferredAnimal =
+                animalService.transferAnimal(id, request.getTargetFarmerId());
+        return ResponseEntity.ok(transferredAnimal);
     }
 }

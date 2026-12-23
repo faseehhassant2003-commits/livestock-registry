@@ -7,6 +7,7 @@ import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
 import com.somlits.livestockregistry.farmer.dto.FarmerResponse;
+import com.somlits.livestockregistry.farmer.dto.FarmerSummaryResponse;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
@@ -78,6 +79,25 @@ public class FarmerService {
         Farmer farmer = farmerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
         return new FarmerResponse(farmer);
+    }
+
+    public FarmerSummaryResponse getFarmerSummary(Long id) {
+        log.info("Retrieving animal summary for farmer id: {}", id);
+
+        Farmer farmer = farmerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
+
+        long totalAnimals = animalRepository.countByFarmer_Id(id);
+        long aliveAnimals = animalRepository.countByFarmer_IdAndStatus(id, AnimalStatus.ALIVE);
+        long deceasedAnimals = animalRepository.countByFarmer_IdAndStatus(id, AnimalStatus.DECEASED);
+
+        return new FarmerSummaryResponse(
+                farmer.getId(),
+                farmer.getName(),
+                totalAnimals,
+                aliveAnimals,
+                deceasedAnimals
+        );
     }
 
     public List<FarmerResponse> getFarmersByStatus(FarmerStatus status) {

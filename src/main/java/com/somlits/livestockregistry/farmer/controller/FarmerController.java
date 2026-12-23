@@ -2,6 +2,7 @@ package com.somlits.livestockregistry.farmer.controller;
 
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
 import com.somlits.livestockregistry.farmer.dto.FarmerResponse;
+import com.somlits.livestockregistry.farmer.dto.FarmerSummaryResponse;
 import com.somlits.livestockregistry.farmer.dto.FarmerStatusRequest;
 import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.service.FarmerService;
@@ -63,6 +64,17 @@ public class FarmerController {
     @GetMapping("/{id}")
     public ResponseEntity<FarmerResponse> getFarmerById(@PathVariable Long id) {
         FarmerResponse response = farmerService.getFarmerById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(summary = "Get farmer summary", description = "Returns the farmer's total, alive, and deceased animal counts.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Farmer summary retrieved successfully"),
+            @ApiResponse(responseCode = "404", description = "Farmer not found")
+    })
+    @GetMapping("/{farmerId}/summary")
+    public ResponseEntity<FarmerSummaryResponse> getFarmerSummary(@PathVariable Long farmerId) {
+        FarmerSummaryResponse response = farmerService.getFarmerSummary(farmerId);
         return ResponseEntity.ok(response);
     }
 

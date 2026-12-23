@@ -6,6 +6,7 @@ import com.somlits.livestockregistry.exception.BusinessRuleViolationException;
 import com.somlits.livestockregistry.exception.DuplicateResourceException;
 import com.somlits.livestockregistry.exception.ResourceNotFoundException;
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
+import com.somlits.livestockregistry.farmer.dto.FarmerResponse;
 import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.repository.FarmerRepository;
@@ -34,7 +35,7 @@ public class FarmerService {
     }
 
     @Transactional
-    public Farmer createFarmer(FarmerRequest request) {
+    public FarmerResponse createFarmer(FarmerRequest request) {
         log.info("Registering a new farmer");
 
         if (farmerRepository.existsByMobileNumber(request.getMobile())) {
@@ -49,40 +50,45 @@ public class FarmerService {
 
         Farmer savedFarmer = farmerRepository.save(farmer);
         log.info("Farmer registered successfully with id: {}", savedFarmer.getId());
-        return savedFarmer;
+        return new FarmerResponse(savedFarmer);
     }
 
-    public List<Farmer> getAllFarmers() {
+    public List<FarmerResponse> getAllFarmers() {
         log.info("Retrieving all farmers");
-        return farmerRepository.findAll();
+        return farmerRepository.findAll().stream()
+                .map(FarmerResponse::new)
+                .toList();
     }
 
-    public Page<Farmer> getAllFarmers(Pageable pageable) {
+    public Page<FarmerResponse> getAllFarmers(Pageable pageable) {
         log.info("Retrieving farmers with pagination");
-        return farmerRepository.findAll(pageable);
+        return farmerRepository.findAll(pageable).map(FarmerResponse::new);
     }
 
-    public Page<Farmer> getFarmers(Pageable pageable, FarmerStatus status) {
+    public Page<FarmerResponse> getFarmers(Pageable pageable, FarmerStatus status) {
         log.info("Retrieving farmers with status filter: {}", status);
-        if (status == null) {
-            return farmerRepository.findAll(pageable);
-        }
-        return farmerRepository.findByStatus(status, pageable);
+        Page<Farmer> farmers = status == null
+                ? farmerRepository.findAll(pageable)
+                : farmerRepository.findByStatus(status, pageable);
+        return farmers.map(FarmerResponse::new);
     }
 
-    public Farmer getFarmerById(Long id) {
+    public FarmerResponse getFarmerById(Long id) {
         log.info("Retrieving farmer with id: {}", id);
-        return farmerRepository.findById(id)
+        Farmer farmer = farmerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
+        return new FarmerResponse(farmer);
     }
 
-    public List<Farmer> getFarmersByStatus(FarmerStatus status) {
+    public List<FarmerResponse> getFarmersByStatus(FarmerStatus status) {
         log.info("Retrieving farmers with status: {}", status);
-        return farmerRepository.findByStatus(status);
+        return farmerRepository.findByStatus(status).stream()
+                .map(FarmerResponse::new)
+                .toList();
     }
 
     @Transactional
-    public Farmer updateFarmer(Long id, FarmerRequest request) {
+    public FarmerResponse updateFarmer(Long id, FarmerRequest request) {
         log.info("Updating farmer with id: {}", id);
 
         Farmer existingFarmer = farmerRepository.findById(id)
@@ -99,14 +105,15 @@ public class FarmerService {
 
         Farmer updatedFarmer = farmerRepository.save(existingFarmer);
         log.info("Farmer updated successfully with id: {}", id);
-        return updatedFarmer;
+        return new FarmerResponse(updatedFarmer);
     }
 
     @Transactional
-    public Farmer updateFarmerStatus(Long id, FarmerStatus status) {
+    public FarmerResponse updateFarmerStatus(Long id, FarmerStatus status) {
         log.info("Updating status for farmer id {} to {}", id, status);
 
-        Farmer farmer = getFarmerById(id);
+        Farmer farmer = farmerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
         if (FarmerStatus.INACTIVE == status
                 && animalRepository.existsByFarmer_IdAndStatus(farmer.getId(), AnimalStatus.ALIVE)) {
             log.warn("Farmer deactivation rejected for id {}: farmer owns alive animals", id);
@@ -117,7 +124,7 @@ public class FarmerService {
 
         Farmer updatedFarmer = farmerRepository.save(farmer);
         log.info("Status updated successfully for farmer id {}", id);
-        return updatedFarmer;
+        return new FarmerResponse(updatedFarmer);
     }
 
     @Transactional

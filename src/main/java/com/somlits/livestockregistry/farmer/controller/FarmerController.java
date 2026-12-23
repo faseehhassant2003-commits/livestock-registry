@@ -3,7 +3,6 @@ package com.somlits.livestockregistry.farmer.controller;
 import com.somlits.livestockregistry.farmer.dto.FarmerRequest;
 import com.somlits.livestockregistry.farmer.dto.FarmerResponse;
 import com.somlits.livestockregistry.farmer.dto.FarmerStatusRequest;
-import com.somlits.livestockregistry.farmer.entity.Farmer;
 import com.somlits.livestockregistry.farmer.entity.FarmerStatus;
 import com.somlits.livestockregistry.farmer.service.FarmerService;
 import jakarta.validation.Valid;
@@ -26,8 +25,8 @@ public class FarmerController {
 
     @PostMapping
     public ResponseEntity<FarmerResponse> createFarmer(@Valid @RequestBody FarmerRequest request) {
-        Farmer createdFarmer = farmerService.createFarmer(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new FarmerResponse(createdFarmer));
+        FarmerResponse response = farmerService.createFarmer(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
@@ -36,15 +35,14 @@ public class FarmerController {
             @RequestParam(defaultValue = "5") @Min(value = 1, message = "Size must be at least 1") int size,
             @RequestParam(required = false) FarmerStatus status) {
         Page<FarmerResponse> response = farmerService
-                .getFarmers(PageRequest.of(page, size), status)
-                .map(FarmerResponse::new);
+                .getFarmers(PageRequest.of(page, size), status);
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<FarmerResponse> getFarmerById(@PathVariable Long id) {
-        Farmer farmer = farmerService.getFarmerById(id);
-        return ResponseEntity.ok(new FarmerResponse(farmer));
+        FarmerResponse response = farmerService.getFarmerById(id);
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
@@ -52,16 +50,16 @@ public class FarmerController {
             @PathVariable Long id,
             @Valid @RequestBody FarmerRequest request) {
 
-        Farmer updatedFarmer = farmerService.updateFarmer(id, request);
-        return ResponseEntity.ok(new FarmerResponse(updatedFarmer));
+        FarmerResponse response = farmerService.updateFarmer(id, request);
+        return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<FarmerResponse> updateFarmerStatus(
             @PathVariable Long id,
             @Valid @RequestBody FarmerStatusRequest request) {
-        Farmer farmer = farmerService.updateFarmerStatus(id, request.getStatus());
-        return ResponseEntity.ok(new FarmerResponse(farmer));
+        FarmerResponse response = farmerService.updateFarmerStatus(id, request.getStatus());
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")

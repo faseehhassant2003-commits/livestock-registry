@@ -213,3 +213,16 @@ Final checks before submission:
 GitHub repository: https://github.com/faseehhassant2003-commits/livestock-registry
 
 Feature work is organized into meaningful Git commits.
+
+## Farmer response DTO boundary
+
+FarmerService now returns `FarmerResponse` DTOs for farmer creation, retrieval, listing, filtering, updating, and status updates. The service maps persisted `Farmer` entities to response DTOs, so FarmerController no longer performs entity-to-response conversion. The repository remains responsible for database access and persistence; this change only moves response mapping into the service layer. The DELETE operation remains `void` because it returns no response body.
+
+The Farmer endpoints were manually checked in Postman after this refactoring:
+- `POST /api/v1/farmers` — created a farmer and returned `201 Created`.
+- `GET /api/v1/farmers` — returned the paginated farmer list.
+- `GET /api/v1/farmers/{id}` — returned one farmer.
+- `PUT /api/v1/farmers/{id}` — updated farmer details.
+- `PATCH /api/v1/farmers/{id}/status` — changed the farmer status from `ACTIVE` to `INACTIVE`.
+
+The API response JSON fields remain unchanged; only the internal responsibility for mapping the entity to the response DTO moved from the controller to the service.

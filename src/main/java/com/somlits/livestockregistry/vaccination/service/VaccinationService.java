@@ -105,14 +105,16 @@ public class VaccinationService {
     }
 
     @Transactional(readOnly = true)
-    public List<VaccinationResponse> getDueVaccinations() {
+    public List<VaccinationResponse> getDueVaccinations(int withinDays) {
         LocalDate today = LocalDate.now();
-        log.info("Retrieving vaccinations due on or before {}", today);
+        LocalDate end = today.plusDays(withinDays);
+        log.info("Retrieving vaccinations due between {} and {}", today, end);
 
         return vaccinationRepository
-                .findByNextDueDateLessThanEqualOrderByNextDueDateAsc(today)
+                .findByNextDueDateBetweenAndAnimalStatusOrderByNextDueDateAsc(today, end, AnimalStatus.ALIVE)
                 .stream()
                 .map(VaccinationResponse::new)
                 .toList();
     }
 }
+

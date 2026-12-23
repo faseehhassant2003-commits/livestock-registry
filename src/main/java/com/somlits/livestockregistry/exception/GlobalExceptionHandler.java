@@ -1,6 +1,7 @@
 package com.somlits.livestockregistry.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,11 +44,16 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(
+            ConstraintViolationException exception, HttpServletRequest request) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Request parameter validation failed", request);
+    }
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ErrorResponse> handleMethodValidation(
             HandlerMethodValidationException exception, HttpServletRequest request) {
         return buildResponse(HttpStatus.BAD_REQUEST,
-                "Invalid pagination: page must be 0 or greater and size must be at least 1", request);
+                "Request parameter validation failed", request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

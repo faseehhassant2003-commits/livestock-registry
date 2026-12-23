@@ -76,7 +76,7 @@ Base path: `/api/v1/animals/{animalId}/vaccinations`
 | POST | `/api/v1/animals/{animalId}/vaccinations` | Register a vaccination |
 | GET | `/api/v1/animals/{animalId}/vaccinations` | Get vaccination history for an animal |
 
-Vaccination registration validates the request and rejects vaccination records for deceased animals. The API also provides a due-vaccinations endpoint that returns records whose next due date is today or earlier.
+Vaccination registration validates the request and rejects vaccination records for deceased animals. The API also provides a due-vaccinations endpoint for upcoming records.
 
 ### Due Vaccinations API
 
@@ -84,9 +84,28 @@ Base path: `/api/v1/vaccinations`
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/v1/vaccinations/due` | Get vaccinations due today or overdue |
+| GET | `/api/v1/vaccinations/due?withinDays=7` | Get vaccinations due today or within the next 7 days |
 
-The endpoint uses the current date and returns vaccination records with `nextDueDate` less than or equal to today, ordered by the earliest due date first. It returns the existing `VaccinationResponse` DTO and does not require an animal ID.
+The optional `withinDays` query parameter defaults to 7 and must be zero or greater. The endpoint returns records for ALIVE animals with `nextDueDate` between today and today plus `withinDays`, inclusive, ordered by due date. Overdue records are excluded. Negative values return `400 Bad Request`.
+
+Examples:
+- `GET /api/v1/vaccinations/due?withinDays=0` - due today.
+- `GET /api/v1/vaccinations/due?withinDays=30` - due today through the next 30 days.
+
+To see all vaccination records for a particular animal, use `GET /api/v1/animals/{animalId}/vaccinations`. There is no global GET endpoint at `/api/v1/vaccinations`.
+
+### Seed vaccination data
+
+Dates are calculated relative to the day the database is seeded. IDs below assume a fresh database.
+
+| Vaccination ID | Vaccine | Animal ID | Species | Next due date |
+|---|---|---|---|---|
+| 1 | FMD Vaccine | 1 | Cow | 30 days ago |
+| 2 | PPR Vaccine | 2 | Goat | Today |
+| 3 | HS Vaccine | 3 | Buffalo | In 30 days |
+| 4 | FMD Vaccine | 4 | Sheep | 7 days ago |
+
+All four records have a vaccination date 60 days before seeding and administered-by value `Dr. Kumar`. With fresh seed data, the 7-day due endpoint should return PPR (ID 2); the 30-day endpoint should return PPR and HS (IDs 2 and 3).
 
 ## Application logging
 
@@ -174,7 +193,7 @@ Database records are cleared when the application stops because the database is 
 The global exception handler returns a consistent JSON error response containing the timestamp, HTTP status, error name, message, and request path.
 
 It handles:
-- `400 Bad Request` for request validation failures, malformed JSON, invalid request values, and invalid pagination parameters
+- `400 Bad Request` for request validation failures, malformed JSON, invalid request values, invalid pagination parameters, and negative withinDays values
 - `404 Not Found` when a requested resource does not exist
 - `405 Method Not Allowed` when an HTTP method is not supported by an endpoint
 - `409 Conflict` for duplicate resources and database integrity constraint violations
@@ -211,12 +230,12 @@ Completed:
 - Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
 - Farmer Summary API returns the farmer ID, total animal count, and a species-wise breakdown (`bySpecies`), calculated using a grouped database query.
 
-Remaining assessment items:
-- Due-vaccinations endpoint has been implemented and manually checked in Swagger; dedicated automated tests have not been added.
+Additional test coverage:
+- Due-vaccinations endpoint has been manually checked in Swagger; dedicated automated tests have not been added.
 
-Final checks before submission:
+Optional final checks:
 - Verify the H2 console can connect using the JDBC URL above.
-- Run `.\mvnw.cmd clean verify` from a clean working tree and confirm the build passes.
+- Run `.\mvnw.cmd clean verify` and confirm the build passes.
 - Review the final Git status and push any final changes when ready.
 
 ## Version control

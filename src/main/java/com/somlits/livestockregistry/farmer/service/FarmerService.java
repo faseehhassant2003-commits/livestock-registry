@@ -18,7 +18,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional(readOnly = true)
@@ -54,18 +56,6 @@ public class FarmerService {
         return new FarmerResponse(savedFarmer);
     }
 
-    public List<FarmerResponse> getAllFarmers() {
-        log.info("Retrieving all farmers");
-        return farmerRepository.findAll().stream()
-                .map(FarmerResponse::new)
-                .toList();
-    }
-
-    public Page<FarmerResponse> getAllFarmers(Pageable pageable) {
-        log.info("Retrieving farmers with pagination");
-        return farmerRepository.findAll(pageable).map(FarmerResponse::new);
-    }
-
     public Page<FarmerResponse> getFarmers(Pageable pageable, FarmerStatus status) {
         log.info("Retrieving farmers with status filter: {}", status);
         Page<Farmer> farmers = status == null
@@ -87,24 +77,18 @@ public class FarmerService {
         Farmer farmer = farmerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
 
-        long totalAnimals = animalRepository.countByFarmer_Id(id);
-        long aliveAnimals = animalRepository.countByFarmer_IdAndStatus(id, AnimalStatus.ALIVE);
-        long deceasedAnimals = animalRepository.countByFarmer_IdAndStatus(id, AnimalStatus.DECEASED);
+        List<Object[]> speciesCounts = animalRepository.countAnimalsBySpeciesForFarmer(id);
+        Map<String, Long> bySpecies = new LinkedHashMap<>();
+        long totalAnimals = 0;
 
-        return new FarmerSummaryResponse(
-                farmer.getId(),
-                farmer.getName(),
-                totalAnimals,
-                aliveAnimals,
-                deceasedAnimals
-        );
-    }
+        for (Object[] speciesCount : speciesCounts) {
+            String species = speciesCount[0].toString();
+            long count = (Long) speciesCount[1];
+            bySpecies.put(species, count);
+            totalAnimals += count;
+        }
 
-    public List<FarmerResponse> getFarmersByStatus(FarmerStatus status) {
-        log.info("Retrieving farmers with status: {}", status);
-        return farmerRepository.findByStatus(status).stream()
-                .map(FarmerResponse::new)
-                .toList();
+        return new FarmerSummaryResponse(farmer.getId(), totalAnimals, bySpecies);
     }
 
     @Transactional
@@ -145,15 +129,5 @@ public class FarmerService {
         Farmer updatedFarmer = farmerRepository.save(farmer);
         log.info("Status updated successfully for farmer id {}", id);
         return new FarmerResponse(updatedFarmer);
-    }
-
-    @Transactional
-    public void deleteFarmer(Long id) {
-        log.info("Deleting farmer with id: {}", id);
-
-        Farmer farmer = farmerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Farmer not found with id: " + id));
-        farmerRepository.delete(farmer);
-        log.info("Farmer deleted successfully with id: {}", id);
     }
 }

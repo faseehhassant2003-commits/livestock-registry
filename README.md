@@ -49,7 +49,7 @@ Base path: `/api/v1/farmers`
 | GET | `/api/v1/farmers/{id}` | Get a farmer by ID |
 | PUT | `/api/v1/farmers/{id}` | Update farmer details |
 | PATCH | `/api/v1/farmers/{id}/status` | Update farmer status |
-| DELETE | `/api/v1/farmers/{id}` | Delete a farmer |
+| GET | `/api/v1/farmers/{id}/summary` | Get database-computed animal counts for a farmer |
 
 Farmer validation includes required fields and mobile number validation. Duplicate mobile numbers are rejected. Farmer status is represented by the `FarmerStatus` enum (`ACTIVE` or `INACTIVE`) and stored as a string using JPA `@Enumerated(EnumType.STRING)`. New farmers default to `ACTIVE`. A farmer who owns living animals cannot be deactivated.
 
@@ -192,7 +192,7 @@ Database integrity constraint violations are now handled as `409 Conflict` by th
 
 Farmer status was changed from a plain `String` to the `FarmerStatus` enum with `ACTIVE` and `INACTIVE` values. Animal creation and transfer checks also compare against this enum, keeping the active-farmer business rule consistent. The enum is persisted using `@Enumerated(EnumType.STRING)`. The Farmer entity, status request and response DTOs, repository queries, service methods, controller filter parameter, and affected tests were updated. The API continues to represent these enum values as JSON strings, so the status names remain `ACTIVE` and `INACTIVE`.
 
-FarmerService now uses a class-level read-only transaction by default, with write transactions on create, update, status update, and delete operations. AnimalService and VaccinationService already had appropriate transaction boundaries, so no transaction changes were needed there.
+FarmerService now uses a class-level read-only transaction by default, with write transactions on create, update, and status update operations. AnimalService and VaccinationService already had appropriate transaction boundaries, so no transaction changes were needed there.
 
 ## Assessment status
 
@@ -209,9 +209,9 @@ Completed:
 - Manual Postman checks for farmer listing and creation, animal listing and creation, vaccination registration and history retrieval, malformed JSON, unsupported HTTP method handling, and concurrent duplicate farmer registration (201 and 409)
 - README setup and usage documentation
 - Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
+- Farmer Summary API returns the farmer ID, total animal count, and a species-wise breakdown (`bySpecies`), calculated using a grouped database query.
 
-Not implemented / remaining assessment items:
-- Farmer Summary API is still to be implemented.
+Remaining assessment items:
 - Due-vaccinations endpoint has been implemented and manually checked in Swagger; dedicated automated tests have not been added.
 
 Final checks before submission:
@@ -227,7 +227,7 @@ Feature work is organized into meaningful Git commits.
 
 ## Farmer response DTO boundary
 
-FarmerService now returns `FarmerResponse` DTOs for farmer creation, retrieval, listing, filtering, updating, and status updates. The service maps persisted `Farmer` entities to response DTOs, so FarmerController no longer performs entity-to-response conversion. The repository remains responsible for database access and persistence; this change only moves response mapping into the service layer. The DELETE operation remains `void` because it returns no response body.
+FarmerService now returns `FarmerResponse` DTOs for farmer creation, retrieval, listing, filtering, updating, and status updates. The service maps persisted `Farmer` entities to response DTOs, so FarmerController no longer performs entity-to-response conversion. The repository remains responsible for database access and persistence; this change only moves response mapping into the service layer.
 
 The Farmer endpoints were manually checked in Postman after this refactoring:
 - `POST /api/v1/farmers` — created a farmer and returned `201 Created`.

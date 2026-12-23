@@ -1,39 +1,28 @@
 package com.somlits.livestockregistry.farmer.dto;
 
+import java.util.Map;
+
 public class FarmerSummaryResponse {
 
     private Long farmerId;
-    private String farmerName;
     private long totalAnimals;
-    private long aliveAnimals;
-    private long deceasedAnimals;
+    private Map<String, Long> bySpecies;
 
-    public FarmerSummaryResponse(Long farmerId, String farmerName,
-                                 long totalAnimals, long aliveAnimals, long deceasedAnimals) {
+    public FarmerSummaryResponse(Long farmerId, long totalAnimals, Map<String, Long> bySpecies) {
         this.farmerId = farmerId;
-        this.farmerName = farmerName;
         this.totalAnimals = totalAnimals;
-        this.aliveAnimals = aliveAnimals;
-        this.deceasedAnimals = deceasedAnimals;
+        this.bySpecies = bySpecies;
     }
 
     public Long getFarmerId() {
         return farmerId;
     }
 
-    public String getFarmerName() {
-        return farmerName;
-    }
-
     public long getTotalAnimals() {
         return totalAnimals;
     }
 
-    public long getAliveAnimals() {
-        return aliveAnimals;
-    }
-
-    public long getDeceasedAnimals() {
-        return deceasedAnimals;
+    public Map<String, Long> getBySpecies() {
+        return bySpecies;
     }
 }

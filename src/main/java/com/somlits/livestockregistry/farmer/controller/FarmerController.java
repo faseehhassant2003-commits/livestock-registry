@@ -67,7 +67,7 @@ public class FarmerController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Get farmer summary", description = "Returns the farmer's total, alive, and deceased animal counts.")
+    @Operation(summary = "Get farmer summary", description = "Returns the farmer ID, total animal count, and counts grouped by species.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Farmer summary retrieved successfully"),
             @ApiResponse(responseCode = "404", description = "Farmer not found")
@@ -109,15 +109,5 @@ public class FarmerController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "Delete farmer", description = "Deletes an existing farmer using the farmer ID, when deletion is allowed by the business rules.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Farmer deleted successfully"),
-            @ApiResponse(responseCode = "404", description = "Farmer not found"),
-            @ApiResponse(responseCode = "422", description = "Farmer cannot be deleted because of business rules")
-    })
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteFarmer(@PathVariable Long id) {
-        farmerService.deleteFarmer(id);
-        return ResponseEntity.noContent().build();
-    }
+
 }

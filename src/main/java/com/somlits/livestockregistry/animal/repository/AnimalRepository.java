@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
     boolean existsByTagNumber(String tagNumber);
@@ -18,6 +20,15 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
     long countByFarmer_Id(Long farmerId);
 
     long countByFarmer_IdAndStatus(Long farmerId, AnimalStatus status);
+
+    @Query("""
+            SELECT a.species, COUNT(a)
+            FROM Animal a
+            WHERE a.farmer.id = :farmerId
+            GROUP BY a.species
+            ORDER BY a.species
+            """)
+    List<Object[]> countAnimalsBySpeciesForFarmer(@Param("farmerId") Long farmerId);
 
     @Query("""
             SELECT a FROM Animal a

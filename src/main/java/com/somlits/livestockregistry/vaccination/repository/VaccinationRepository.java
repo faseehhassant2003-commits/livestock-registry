@@ -15,4 +15,6 @@ public interface VaccinationRepository extends JpaRepository<Vaccination, Long> 
             String vaccineName,
             LocalDate startDate,
             LocalDate endDate);
+
+    List<Vaccination> findByNextDueDateLessThanEqualOrderByNextDueDateAsc(LocalDate date);
 }

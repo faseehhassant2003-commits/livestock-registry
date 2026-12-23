@@ -103,4 +103,16 @@ public class VaccinationService {
                 .map(VaccinationResponse::new)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public List<VaccinationResponse> getDueVaccinations() {
+        LocalDate today = LocalDate.now();
+        log.info("Retrieving vaccinations due on or before {}", today);
+
+        return vaccinationRepository
+                .findByNextDueDateLessThanEqualOrderByNextDueDateAsc(today)
+                .stream()
+                .map(VaccinationResponse::new)
+                .toList();
+    }
 }

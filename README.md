@@ -76,7 +76,17 @@ Base path: `/api/v1/animals/{animalId}/vaccinations`
 | POST | `/api/v1/animals/{animalId}/vaccinations` | Register a vaccination |
 | GET | `/api/v1/animals/{animalId}/vaccinations` | Get vaccination history for an animal |
 
-Vaccination registration validates the request and rejects vaccination records for deceased animals.
+Vaccination registration validates the request and rejects vaccination records for deceased animals. The API also provides a due-vaccinations endpoint that returns records whose next due date is today or earlier.
+
+### Due Vaccinations API
+
+Base path: `/api/v1/vaccinations`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/vaccinations/due` | Get vaccinations due today or overdue |
+
+The endpoint uses the current date and returns vaccination records with `nextDueDate` less than or equal to today, ordered by the earliest due date first. It returns the existing `VaccinationResponse` DTO and does not require an animal ID.
 
 ## Application logging
 
@@ -113,7 +123,7 @@ Alternatively, run `LivestockRegistryApplication.java` from the IDE.
 
 The application starts on port 8080 by default.
 
-On startup, `DataInitializer` inserts sample data (2 farmers, 4 animals, and 4 vaccinations) when the farmer table is empty. It skips seeding when at least one farmer already exists.
+On startup, `DataInitializer` inserts sample data (2 farmers, 4 animals, and 4 vaccinations) when the farmer table is empty. The sample vaccinations include overdue dates, a date due today, and a future due date so the due-vaccinations endpoint can be checked in Swagger. It skips seeding when at least one farmer already exists.
 
 ## API documentation
 
@@ -201,7 +211,8 @@ Completed:
 - Startup sample data: 2 farmers, 4 animals, and 4 vaccination records for Swagger testing
 
 Not implemented / remaining assessment items:
-- Additional assessment review items have not yet been addressed or verified.
+- Farmer Summary API is still to be implemented.
+- Due-vaccinations endpoint has been implemented and manually checked in Swagger; dedicated automated tests have not been added.
 
 Final checks before submission:
 - Verify the H2 console can connect using the JDBC URL above.
@@ -246,3 +257,5 @@ All three API controllers include OpenAPI annotations so that the Swagger UI des
 Open Swagger UI at `http://localhost:8080/swagger-ui/index.html` while the application is running. Expand each group to inspect the endpoint summaries and documented response codes. The OpenAPI JSON is available at `http://localhost:8080/v3/api-docs`.
 
 These annotations document the existing API behavior; they do not change the endpoint URLs, request/response DTOs, or business logic.
+
+[executed on device: faseehpc (15a2254c-e22a-44ad-bc93-6d53b681a0fd)]

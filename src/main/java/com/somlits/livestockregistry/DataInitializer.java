@@ -65,11 +65,11 @@ public class DataInitializer implements CommandLineRunner {
         animal3 = animalRepository.save(animal3);
         animal4 = animalRepository.save(animal4);
 
-        // 3. Create vaccinations after their animals exist.
-        createVaccination(animal1, "FMD Vaccine");
-        createVaccination(animal2, "PPR Vaccine");
-        createVaccination(animal3, "HS Vaccine");
-        createVaccination(animal4, "FMD Vaccine");
+        // 3. Seed overdue, due-today, and future vaccination records.
+        createVaccination(animal1, "FMD Vaccine", LocalDate.now().minusDays(30));
+        createVaccination(animal2, "PPR Vaccine", LocalDate.now());
+        createVaccination(animal3, "HS Vaccine", LocalDate.now().plusDays(30));
+        createVaccination(animal4, "FMD Vaccine", LocalDate.now().minusDays(7));
     }
 
     private Animal createAnimal(
@@ -88,13 +88,16 @@ public class DataInitializer implements CommandLineRunner {
         return animal;
     }
 
-    private void createVaccination(Animal animal, String vaccineName) {
+    private void createVaccination(
+            Animal animal,
+            String vaccineName,
+            LocalDate nextDueDate) {
 
         Vaccination vaccination = new Vaccination();
         vaccination.setAnimal(animal);
         vaccination.setVaccineName(vaccineName);
         vaccination.setVaccinationDate(LocalDate.now().minusDays(60));
-        vaccination.setNextDueDate(LocalDate.now().plusDays(300));
+        vaccination.setNextDueDate(nextDueDate);
         vaccination.setAdministeredBy("Dr. Kumar");
 
         vaccinationRepository.save(vaccination);
